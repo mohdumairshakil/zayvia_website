@@ -8,3 +8,8 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+
+## Project rules
+- All design tokens (colour, type, spacing, motion) live only in src/styles.css as --zv-* variables mapped via @theme inline — avoids duplicated tokens.
+- All images/videos are referenced through src/config/assets.ts; local files go in public/media/ — keeps assets replaceable in one place.
+- Motion reads --zv-duration-*/--zv-ease-* tokens so the reduced-motion block disables it globally.

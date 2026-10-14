@@ -1,24 +1,32 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-// No head() here: the home route inherits title/description/og/twitter from
-// __root.tsx, and ships no og:image so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
 export const Route = createFileRoute("/")({
+  head: () => ({
+    meta: [
+      { title: "ZAYVIA | The Art of Adornment" },
+      {
+        name: "description",
+        content: "ZAYVIA — contemporary fine jewellery crafted for individual style.",
+      },
+      { property: "og:title", content: "ZAYVIA | The Art of Adornment" },
+      {
+        property: "og:description",
+        content: "ZAYVIA — contemporary fine jewellery crafted for individual style.",
+      },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
   component: Index,
 });
 
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
+// Temporary holding page (Stage 1). The real homepage is built in a later stage.
 function Index() {
   return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
-    </div>
+    <main className="flex min-h-screen flex-col items-center justify-center gap-6 px-[var(--zv-gutter)] text-center">
+      <p className="type-label text-muted-foreground">The Art of Adornment</p>
+      <h1 className="type-display text-primary">ZAYVIA</h1>
+      <span className="rule-champagne" aria-hidden />
+    </main>
   );
 }
