@@ -411,7 +411,9 @@
 .btn-zv-light:focus-visible { outline: 1px solid var(--zv-champagne); outline-offset: 3px; }
 
 .hero-scrim {
-  background: linear-gradient(to top, color-mix(in oklab, var(--zv-midnight) 55%, transparent) 0%, transparent 45%);
+  background:
+    linear-gradient(to bottom, color-mix(in oklab, var(--zv-midnight) 40%, transparent) 0%, transparent 18%),
+    linear-gradient(to top, color-mix(in oklab, var(--zv-midnight) 55%, transparent) 0%, transparent 45%);
 }
 
 .card-zv .zoom-zv { transition: transform var(--zv-duration-slow) var(--zv-ease-editorial); }
