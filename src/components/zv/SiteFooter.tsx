@@ -21,7 +21,7 @@ export function SiteFooter() {
     <footer id="contact" className="surface-forest scroll-mt-20">
       <div className="container-wide grid gap-16 py-20 md:py-28 lg:grid-cols-[1.2fr_1fr] lg:gap-24">
         <div className="flex flex-col gap-8">
-          <img src={assets.brand.lockupIvory.src!} alt={assets.brand.lockupIvory.alt} width={1476} height={447} loading="lazy" className="w-56 md:w-72" />
+          <img src={assets.brand.lockupIvory.src!} alt={assets.brand.lockupIvory.alt} width={1562} height={554} loading="lazy" className="w-56 md:w-72" />
           <nav aria-label="Footer" className="flex flex-wrap gap-x-8 gap-y-3">
             {nav.map((n) => (
               <Link key={n.hash} to="/" hash={n.hash} className="link-zv type-nav text-on-dark-muted hover:text-on-dark">

@@ -35,10 +35,10 @@ const wide = (src: string, alt: string): ImageAsset => ({ src, alt, width: 1600,
 
 export const assets = {
   brand: {
-    wordmarkForest: { src: "/media/brand/wordmark-forest.png", alt: "ZAYVIA", width: 1467, height: 195 },
-    wordmarkIvory: { src: "/media/brand/wordmark-ivory.png", alt: "ZAYVIA", width: 1467, height: 195 },
-    lockupForest: { src: "/media/brand/lockup-forest.png", alt: "ZAYVIA — The Art of Adornment", width: 1476, height: 447 },
-    lockupIvory: { src: "/media/brand/lockup-ivory.png", alt: "ZAYVIA — The Art of Adornment", width: 1476, height: 447 },
+    wordmarkForest: { src: "/media/brand/wordmark-forest.png", alt: "ZAYVIA", width: 1562, height: 214 },
+    wordmarkIvory: { src: "/media/brand/wordmark-ivory.png", alt: "ZAYVIA", width: 1562, height: 214 },
+    lockupForest: { src: "/media/brand/lockup-forest.png", alt: "ZAYVIA — The Art of Adornment", width: 1562, height: 554 },
+    lockupIvory: { src: "/media/brand/lockup-ivory.png", alt: "ZAYVIA — The Art of Adornment", width: 1562, height: 554 },
   },
   hero: {
     video: {

@@ -42,8 +42,8 @@ export function SiteHeader({ overlay = false }: { overlay?: boolean }) {
           <img
             src={(solid ? assets.brand.wordmarkForest : assets.brand.wordmarkIvory).src!}
             alt="ZAYVIA"
-            width={1467}
-            height={195}
+            width={1562}
+            height={214}
             className="h-auto w-full"
           />
         </Link>
