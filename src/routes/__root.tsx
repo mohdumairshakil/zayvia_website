@@ -78,16 +78,27 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Lovable App" },
-      { name: "description", content: "Lovable Generated Project" },
-      { name: "author", content: "Lovable" },
-      { property: "og:title", content: "Lovable App" },
-      { property: "og:description", content: "Lovable Generated Project" },
+      { title: "ZAYVIA | The Art of Adornment" },
+      {
+        name: "description",
+        content: "ZAYVIA — contemporary fine jewellery crafted for individual style.",
+      },
+      { name: "theme-color", content: "#F6F7F4" },
+      { property: "og:title", content: "ZAYVIA | The Art of Adornment" },
+      {
+        property: "og:description",
+        content: "ZAYVIA — contemporary fine jewellery crafted for individual style.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:site", content: "@Lovable" },
     ],
     links: [
+      { rel: "preconnect", href: "https://fonts.googleapis.com" },
+      { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
+      {
+        rel: "stylesheet",
+        href: "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=DM+Sans:opsz,wght@9..40,400;9..40,500&display=swap",
+      },
       {
         rel: "stylesheet",
         href: appCss,
