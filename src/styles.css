@@ -82,12 +82,12 @@
 
 :root {
   /* ---------- Brand palette ---------- */
-  --zv-ivory: oklch(0.973 0.004 120);      /* #F6F7F4 */
-  --zv-forest: oklch(0.33 0.05 172);       /* #183D36 */
-  --zv-midnight: oklch(0.27 0.045 235);    /* #0F2A3A */
-  --zv-stone: oklch(0.912 0.015 88);       /* #E6E2D8 */
-  --zv-sage: oklch(0.83 0.015 145);        /* #C7CEC6 */
-  --zv-champagne: oklch(0.78 0.06 78);     /* #D0B58F — accents only */
+  --zv-ivory: #F8F7F4;
+  --zv-forest: #1C3D36;
+  --zv-midnight: #0F2A3A;
+  --zv-stone: #E6E2D8;
+  --zv-sage: #C7CEC6;
+  --zv-champagne: #DAC2A8;                 /* accents only */
 
   /* Derived functional tones */
   --zv-ink: oklch(0.25 0.03 200);          /* primary text on light */
