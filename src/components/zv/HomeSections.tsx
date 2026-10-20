@@ -1,35 +1,48 @@
 import { Link } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
+import { Button } from "@/components/ui/button";
 import { assets } from "@/config/assets";
 import { categories, content } from "@/config/content";
 import { Img, Reveal, StarDivider, TextLink } from "./primitives";
 
 export function Hero() {
   const v = assets.hero.video;
+  const [motionAllowed, setMotionAllowed] = useState(false);
+  const [videoFailed, setVideoFailed] = useState(false);
+  useEffect(() => {
+    const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const update = () => setMotionAllowed(!preference.matches);
+    update();
+    preference.addEventListener("change", update);
+    return () => preference.removeEventListener("change", update);
+  }, []);
   return (
-    <section id="top" aria-label="ZAYVIA" className="relative h-[100svh] min-h-[560px] w-full overflow-hidden surface-midnight">
+    <section id="top" aria-label="ZAYVIA" className="hero-zv relative w-full overflow-hidden surface-midnight">
       {/* Poster renders first; video sits on top once it can play. */}
-      <img src={v.poster.src!} alt="" aria-hidden className="absolute inset-0 h-full w-full object-cover" />
-      <video
-        className="hero-video absolute inset-0 h-full w-full object-cover"
-        src={v.src!}
-        poster={v.poster.src!}
+      <img src={v.poster.src ?? undefined} alt="" aria-hidden className="hero-background absolute inset-0 h-full w-full object-cover" />
+      {motionAllowed && !videoFailed && <video
+        className="hero-video hero-background absolute inset-0 h-full w-full object-cover"
+        src={v.src ?? undefined}
+        poster={v.poster.src ?? undefined}
         autoPlay
         muted
         loop
         playsInline
         preload="metadata"
         aria-hidden
-      />
+        onError={() => setVideoFailed(true)}
+      />}
       <div className="hero-scrim absolute inset-0" aria-hidden />
-      <div className="relative z-10 flex h-full flex-col items-center justify-end gap-6 px-[var(--zv-gutter)] pb-[12svh] text-center">
+      <div className="hero-content relative z-10 flex h-full flex-col items-center justify-center text-center">
         <h1 className="sr-only">ZAYVIA — Jewellery for your story</h1>
-        <p className="hero-in type-label text-on-dark text-sm md:text-base" style={{ animationDelay: "300ms" }}>
+        <img src={assets.hero.wordmark.src} alt={assets.hero.wordmark.alt} width={assets.hero.wordmark.width} height={assets.hero.wordmark.height} className="hero-wordmark" />
+        <p className="hero-tagline type-label">
           {content.hero.tagline}
         </p>
-        <StarDivider className="hero-in text-champagne" width="w-44" />
-        <Link to="/" hash="collections" className="hero-in btn-zv-outline" style={{ animationDelay: "650ms" }}>
-          {content.hero.cta} <span aria-hidden>→</span>
-        </Link>
+        <StarDivider className="hero-signature" width="w-44" />
+        <Button asChild variant="ghost" className="hero-cta btn-zv-outline h-auto rounded-none shadow-none">
+          <Link to="/" hash="collections">{content.hero.cta} <span aria-hidden>→</span></Link>
+        </Button>
       </div>
     </section>
   );
