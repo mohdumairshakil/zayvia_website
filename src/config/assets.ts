@@ -17,6 +17,9 @@ import matRose from "@/assets/mat-rose.jpg";
 import campaignSilk from "@/assets/campaign-silk.jpg";
 import campaignBotanical from "@/assets/campaign-botanical.jpg";
 import storyColonnade from "@/assets/story-colonnade.jpg";
+import heroVideo from "@/assets/zayvia-clean-lake.mp4.asset.json";
+import heroPoster from "@/assets/zayvia-clean-lake-poster.jpg.asset.json";
+import heroWordmark from "@/assets/zayvia-hero-wordmark-ivory.svg.asset.json";
 
 export type ImageAsset = {
   src: string | null;
@@ -41,9 +44,10 @@ export const assets = {
     lockupIvory: { src: "/media/brand/lockup-ivory.png", alt: "ZAYVIA — The Art of Adornment", width: 1562, height: 554 },
   },
   hero: {
+    wordmark: { src: heroWordmark.url, alt: "ZAYVIA", width: 1409, height: 199 },
     video: {
-      src: "/media/hero/lake.mp4",
-      poster: { src: "/media/hero/lake-poster.jpg", alt: "Stone colonnade framing a calm lake", width: 1280, height: 720 },
+      src: heroVideo.url,
+      poster: { src: heroPoster.url, alt: "Stone columns and trees framing a blue lake and distant mountains", width: 1280, height: 720 },
     } as VideoAsset,
   },
   editorial: portrait(editorialArch, "Classical stone arch and columns opening onto a calm lake"),

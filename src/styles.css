@@ -66,6 +66,7 @@
   --color-sage: var(--zv-sage);
   --color-champagne: var(--zv-champagne);
   --color-on-dark: var(--zv-on-dark);
+  --color-hero-ivory: var(--zv-hero-ivory);
   --color-on-dark-muted: var(--zv-on-dark-muted);
   --color-hairline: var(--zv-hairline);
   --color-hairline-dark: var(--zv-hairline-dark);
@@ -88,6 +89,15 @@
   --zv-stone: #E6E2D8;
   --zv-sage: #C7CEC6;
   --zv-champagne: #DAC2A8;                 /* accents only */
+  --zv-hero-ivory: #F6F7F4;
+  --zv-hero-wordmark-width: 88vw;
+  --zv-hero-wordmark-max: 1100px;
+  --zv-hero-gap: 1.25rem;
+  --zv-hero-signature-width: 11rem;
+  --zv-hero-top-space: 5rem;
+  --zv-hero-bottom-space: 2rem;
+  --zv-hero-label-size: 0.75rem;
+  --zv-hero-position: 50% 50%;
 
   /* Derived functional tones */
   --zv-ink: oklch(0.25 0.03 200);          /* primary text on light */
@@ -426,9 +436,40 @@
   from { opacity: 0; transform: translateY(var(--zv-reveal-distance)); }
   to { opacity: 1; transform: none; }
 }
-.hero-in {
-  animation: zv-rise var(--zv-duration-slow) var(--zv-ease-editorial) both;
-  animation-delay: 450ms;
+.hero-zv { height: 100svh; }
+.hero-background { object-position: var(--zv-hero-position); }
+.hero-content {
+  padding: var(--zv-hero-top-space) var(--zv-gutter) var(--zv-hero-bottom-space);
+  gap: var(--zv-hero-gap);
+  color: var(--zv-hero-ivory);
+}
+.hero-wordmark {
+  width: min(var(--zv-hero-wordmark-width), var(--zv-hero-wordmark-max));
+  height: auto;
+  flex-shrink: 0;
+  aspect-ratio: 1409 / 199;
+}
+.hero-tagline { font-size: var(--zv-hero-label-size); }
+.hero-signature { width: var(--zv-hero-signature-width); flex-shrink: 0; }
+.hero-cta { flex-shrink: 0; min-height: 44px; color: var(--zv-hero-ivory); }
+@media (min-width: 768px) {
+  .hero-zv {
+    --zv-hero-wordmark-width: 78vw;
+    --zv-hero-gap: 2rem;
+    --zv-hero-signature-width: 16rem;
+    --zv-hero-top-space: 8rem;
+    --zv-hero-label-size: 0.875rem;
+  }
+}
+@media (max-height: 500px) {
+  .hero-zv {
+    --zv-hero-wordmark-width: 60vw;
+    --zv-hero-gap: 0.75rem;
+    --zv-hero-top-space: 4.5rem;
+    --zv-hero-bottom-space: 1rem;
+    --zv-hero-label-size: 0.75rem;
+  }
+  .hero-cta { padding-block: var(--zv-space-xs); }
 }
 
 .js .reveal {
