@@ -15,7 +15,7 @@ export const categories = [
 export type CategorySlug = (typeof categories)[number]["slug"];
 
 export const content = {
-  hero: { tagline: "JEWELLERY FOR YOUR STORY", cta: "Explore collections" },
+  hero: { tagline: "THE ART OF ADORNMENT", cta: "Explore collections" },
   philosophy: {
     label: "Our philosophy",
     title: "Moments That Matter",
