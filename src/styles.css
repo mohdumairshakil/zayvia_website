@@ -458,6 +458,9 @@
 }
 .hero-tagline { font-size: var(--zv-hero-label-size); }
 .hero-signature { width: var(--zv-hero-signature-width); flex-shrink: 0; }
+/* Hairlines sit softer than the star by default; the hero rule shows full champagne. */
+.divider-line { opacity: 0.5; }
+.hero-signature .divider-line { opacity: 1; }
 .hero-cta { flex-shrink: 0; min-height: 44px; color: var(--zv-hero-ivory); }
 @keyframes zv-hero-rise {
   from { opacity: 0; transform: translateY(var(--zv-hero-reveal-distance)); }
