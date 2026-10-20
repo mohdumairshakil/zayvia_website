@@ -40,6 +40,7 @@ export function Hero() {
         <p className="hero-tagline type-label">
           {content.hero.tagline}
         </p>
+        <div className="hero-cta-space" aria-hidden />
         <Button asChild variant="ghost" className="hero-cta btn-zv-outline h-auto rounded-none shadow-none">
           <Link to="/" hash="collections">{content.hero.cta} <span aria-hidden>→</span></Link>
         </Button>
