@@ -88,7 +88,7 @@
   --zv-midnight: #0F2A3A;
   --zv-stone: #E6E2D8;
   --zv-sage: #C7CEC6;
-  --zv-champagne: #DAC2A8;                 /* accents only */
+  --zv-champagne: #D0B58F;                 /* accents only */
   --zv-hero-ivory: #F6F7F4;
   --zv-hero-wordmark-width: 88vw;
   --zv-hero-wordmark-max: 1100px;
@@ -458,6 +458,9 @@
 }
 .hero-tagline { font-size: var(--zv-hero-label-size); }
 .hero-signature { width: var(--zv-hero-signature-width); flex-shrink: 0; }
+/* Hairlines sit softer than the star by default; the hero rule shows full champagne. */
+.divider-line { opacity: 0.5; }
+.hero-signature .divider-line { opacity: 1; }
 .hero-cta { flex-shrink: 0; min-height: 44px; color: var(--zv-hero-ivory); }
 @keyframes zv-hero-rise {
   from { opacity: 0; transform: translateY(var(--zv-hero-reveal-distance)); }

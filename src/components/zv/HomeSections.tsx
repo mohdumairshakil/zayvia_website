@@ -39,7 +39,7 @@ export function Hero() {
         <p className="hero-tagline type-label">
           {content.hero.tagline}
         </p>
-        <StarDivider className="hero-signature" width="w-44" />
+        <StarDivider className="hero-signature text-champagne" width="w-44" />
         <Button asChild variant="ghost" className="hero-cta btn-zv-outline h-auto rounded-none shadow-none">
           <Link to="/" hash="collections">{content.hero.cta} <span aria-hidden>→</span></Link>
         </Button>

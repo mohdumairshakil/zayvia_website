@@ -7,9 +7,9 @@ import type { ImageAsset } from "@/config/assets";
 export function StarDivider({ className, width = "w-40" }: { className?: string; width?: string }) {
   return (
     <span className={cn("flex items-center gap-3", width, className)} aria-hidden>
-      <span className="h-px flex-1 bg-current opacity-50" />
+      <span className="divider-line h-px flex-1 bg-current" />
       <Star className="size-3 shrink-0" />
-      <span className="h-px flex-1 bg-current opacity-50" />
+      <span className="divider-line h-px flex-1 bg-current" />
     </span>
   );
 }
