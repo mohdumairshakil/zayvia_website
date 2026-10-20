@@ -98,6 +98,13 @@
   --zv-hero-bottom-space: 2rem;
   --zv-hero-label-size: 0.75rem;
   --zv-hero-position: 50% 50%;
+  --zv-duration-hero-wordmark: 700ms;
+  --zv-duration-hero-signature: 600ms;
+  --zv-duration-hero-cta: 500ms;
+  --zv-duration-hero-wordmark-delay: 400ms;
+  --zv-duration-hero-signature-delay: 900ms;
+  --zv-duration-hero-cta-delay: 1300ms;
+  --zv-hero-reveal-distance: 10px;
 
   /* Derived functional tones */
   --zv-ink: oklch(0.25 0.03 200);          /* primary text on light */
@@ -452,6 +459,24 @@
 .hero-tagline { font-size: var(--zv-hero-label-size); }
 .hero-signature { width: var(--zv-hero-signature-width); flex-shrink: 0; }
 .hero-cta { flex-shrink: 0; min-height: 44px; color: var(--zv-hero-ivory); }
+@keyframes zv-hero-rise {
+  from { opacity: 0; transform: translateY(var(--zv-hero-reveal-distance)); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes zv-hero-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.js .hero-wordmark {
+  animation: zv-hero-rise var(--zv-duration-hero-wordmark) var(--zv-ease-editorial) var(--zv-duration-hero-wordmark-delay) both;
+}
+.js .hero-tagline, .js .hero-signature {
+  animation: zv-hero-fade var(--zv-duration-hero-signature) var(--zv-ease-editorial) var(--zv-duration-hero-signature-delay) both;
+}
+.js .hero-cta {
+  animation: zv-hero-rise var(--zv-duration-hero-cta) var(--zv-ease-editorial) var(--zv-duration-hero-cta-delay) both;
+}
+.js .hero-cta:focus-visible { animation: none; }
 @media (min-width: 768px) {
   .hero-zv {
     --zv-hero-wordmark-width: 78vw;
@@ -461,7 +486,7 @@
     --zv-hero-label-size: 0.875rem;
   }
 }
-@media (max-height: 500px) {
+@media (max-height: 500px) and (orientation: landscape) {
   .hero-zv {
     --zv-hero-wordmark-width: 60vw;
     --zv-hero-gap: 0.75rem;
@@ -487,5 +512,8 @@
 
 @media (prefers-reduced-motion: reduce) {
   .hero-video { display: none; }
+  .js .hero-wordmark, .js .hero-tagline, .js .hero-signature, .js .hero-cta {
+    animation: none; opacity: 1; transform: none;
+  }
   .js .reveal, .js .reveal-mask { opacity: 1; transform: none; clip-path: none; }
 }
