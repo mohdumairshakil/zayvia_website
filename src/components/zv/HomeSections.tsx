@@ -36,10 +36,10 @@ export function Hero() {
       <div className="hero-content relative z-10 flex h-full flex-col items-center justify-center text-center">
         <h1 className="sr-only">ZAYVIA — Jewellery for your story</h1>
         <img src={assets.hero.wordmark.src} alt={assets.hero.wordmark.alt} width={assets.hero.wordmark.width} height={assets.hero.wordmark.height} className="hero-wordmark" />
+        <StarDivider className="hero-signature text-champagne" width="w-44" />
         <p className="hero-tagline type-label">
           {content.hero.tagline}
         </p>
-        <StarDivider className="hero-signature text-champagne" width="w-44" />
         <Button asChild variant="ghost" className="hero-cta btn-zv-outline h-auto rounded-none shadow-none">
           <Link to="/" hash="collections">{content.hero.cta} <span aria-hidden>→</span></Link>
         </Button>

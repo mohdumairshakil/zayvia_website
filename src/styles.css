@@ -97,6 +97,7 @@
   --zv-hero-top-space: 5rem;
   --zv-hero-bottom-space: 2rem;
   --zv-hero-label-size: 0.75rem;
+  --zv-hero-label-weight: 600;
   --zv-hero-position: 50% 50%;
   --zv-duration-hero-wordmark: 700ms;
   --zv-duration-hero-signature: 600ms;
@@ -456,7 +457,7 @@
   flex-shrink: 0;
   aspect-ratio: 1409 / 199;
 }
-.hero-tagline { font-size: var(--zv-hero-label-size); }
+.hero-tagline { font-size: var(--zv-hero-label-size); font-weight: var(--zv-hero-label-weight); }
 .hero-signature { width: var(--zv-hero-signature-width); flex-shrink: 0; }
 /* Hairlines sit softer than the star by default; the hero rule shows full champagne. */
 .divider-line { opacity: 0.5; }
