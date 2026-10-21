@@ -9,3 +9,7 @@
 - [x] Add typed, replaceable catalogue and verified source mapping without invented products.
 - [x] Integrate and verify one original editorial photograph; preserve hero and navigation. Desktop, tablet and phone checks passed; CTA reaches Story; all three tests passed; build OK.
 - [x] Report imported assets, processing limitations, and next-stage data requirements in asset-inventory.md.
+# Homepage restoration
+- [x] Restore section order, split brand statement into Story, add About and Hero Products slot.
+- [x] Four categories incl. Demi-parure (empty image slot); no Earrings category.
+- [ ] Demi-parure and hero-product photography — waiting on owner's verified product photos and details.
