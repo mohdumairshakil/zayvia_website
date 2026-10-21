@@ -7,5 +7,5 @@
 # Product asset inventory — first stage
 - [x] Audit existing site and enumerate nine Drive folders.
 - [x] Add typed, replaceable catalogue and verified source mapping without invented products.
-- [ ] Integrate and verify one original editorial photograph; preserve hero and navigation.
-- [ ] Report imported assets, processing limitations, and next-stage data requirements.
+- [x] Integrate and verify one original editorial photograph; preserve hero and navigation. Desktop, tablet and phone checks passed; CTA reaches Story; all three tests passed; build OK.
+- [x] Report imported assets, processing limitations, and next-stage data requirements in asset-inventory.md.
