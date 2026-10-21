@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { assets } from "@/config/assets";
 import { categories, content } from "@/config/content";
+import { catalogue } from "@/config/catalogue";
 import { Img, Reveal, StarDivider, TextLink } from "./primitives";
 
 export function Hero() {
@@ -77,7 +78,7 @@ export function Collections() {
           <p className="type-label text-muted-foreground">{content.collections.label}</p>
           <h2 className="type-h2 text-primary">{content.collections.title}</h2>
         </Reveal>
-        <ul className="grid gap-10 sm:grid-cols-3 sm:gap-5 lg:gap-8">
+        <ul className="grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-4 md:gap-5 lg:gap-8">
           {categories.map((cat, i) => (
             <Reveal as="li" key={cat.slug} delay={i * 120}>
               <Link
@@ -124,25 +125,44 @@ export function Materials() {
   );
 }
 
+/** Image-only interlude; the brand statement lives in Story. */
 export function Campaign() {
-  const c = content.campaign;
   return (
-    <section className="surface-forest section-y overflow-hidden">
-      <div className="container-wide grid items-end gap-10 lg:grid-cols-12 lg:gap-0">
-        <Reveal variant="mask" className="ratio-landscape overflow-hidden lg:col-span-8 lg:row-start-1">
+    <section aria-label="Campaign" className="surface-forest py-16 md:py-24 overflow-hidden">
+      <div className="container-wide grid items-center gap-10 lg:grid-cols-12 lg:gap-0">
+        <Reveal variant="mask" className="ratio-landscape overflow-hidden lg:col-span-8">
           <Img asset={assets.campaign.main} />
         </Reveal>
-        <Reveal
-          delay={200}
-          className="hidden ratio-portrait overflow-hidden lg:col-span-3 lg:col-start-10 lg:row-start-1 lg:block lg:-translate-y-24"
-        >
+        <Reveal delay={200} className="hidden ratio-portrait overflow-hidden lg:col-span-3 lg:col-start-10 lg:block">
           <Img asset={assets.campaign.detail} />
         </Reveal>
-        <Reveal delay={300} className="flex flex-col gap-6 lg:col-span-6 lg:col-start-7 lg:row-start-2 lg:pt-16">
-          <p className="type-label text-champagne">{c.label}</p>
-          <p className="font-serif text-3xl leading-tight text-on-dark md:text-5xl">“{c.quote}”</p>
-          <TextLink hash="story" tone="light">{c.cta}</TextLink>
+      </div>
+    </section>
+  );
+}
+
+/** Ready for verified featured products; honest empty state until then. */
+export function HeroProducts() {
+  const c = content.heroProducts;
+  const items = catalogue.list().filter((p) => p.isFeatured);
+  return (
+    <section id="hero-products" aria-labelledby="hero-products-title" className="section-y scroll-mt-16">
+      <div className="container-wide">
+        <Reveal className="mb-10 flex flex-col items-center gap-4 text-center">
+          <p className="type-label text-muted-foreground">{c.label}</p>
+          <h2 id="hero-products-title" className="type-h2 text-primary">{c.title}</h2>
         </Reveal>
+        {items.length === 0 ? (
+          <p className="measure mx-auto text-center text-muted-foreground">{c.empty}</p>
+        ) : (
+          <ul className="-mx-4 flex snap-x snap-mandatory gap-5 overflow-x-auto px-4 pb-4">
+            {items.map((p) => (
+              <li key={p.id} className="w-64 shrink-0 snap-start">
+                <p className="type-label text-primary">{p.name}</p>
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
     </section>
   );
@@ -151,19 +171,31 @@ export function Campaign() {
 export function Story() {
   const c = content.story;
   return (
-    <section id="story" className="section-y scroll-mt-16">
+    <section id="story" className="surface-forest section-y scroll-mt-16">
+      <Reveal className="container-wide mx-auto flex max-w-3xl flex-col items-center gap-6 text-center">
+        <p className="type-label text-champagne">{c.label}</p>
+        <StarDivider className="text-champagne" width="w-24" />
+        <p className="font-serif text-3xl leading-tight text-on-dark md:text-5xl">“{c.quote}”</p>
+        <TextLink hash="about" tone="light">{c.cta}</TextLink>
+      </Reveal>
+    </section>
+  );
+}
+
+export function About() {
+  const c = content.about;
+  return (
+    <section id="about" className="section-y scroll-mt-16">
       <div className="container-wide">
         <Reveal variant="mask" className="ratio-cinema overflow-hidden max-md:aspect-[4/3]">
           <Img asset={assets.story} />
         </Reveal>
-        <div className="mx-auto mt-14 flex max-w-2xl flex-col items-center gap-6 text-center md:mt-20">
-          <Reveal className="flex flex-col items-center gap-6">
-            <p className="type-label text-muted-foreground">{c.label}</p>
-            <StarDivider className="text-champagne" width="w-24" />
-            <p className="font-serif text-2xl leading-snug text-primary md:text-[2rem]">“{c.quote}”</p>
-            <TextLink hash="contact">{c.cta}</TextLink>
-          </Reveal>
-        </div>
+        <Reveal className="mx-auto mt-14 flex max-w-2xl flex-col items-center gap-6 text-center md:mt-20">
+          <p className="type-label text-muted-foreground">{c.label}</p>
+          <StarDivider className="text-champagne" width="w-24" />
+          <p className="font-serif text-2xl leading-snug text-primary md:text-[2rem]">“{c.quote}”</p>
+          <TextLink hash="contact">{c.cta}</TextLink>
+        </Reveal>
       </div>
     </section>
   );
