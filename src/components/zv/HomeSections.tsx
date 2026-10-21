@@ -4,7 +4,6 @@ import { Button } from "@/components/ui/button";
 import { assets } from "@/config/assets";
 import { categories, content } from "@/config/content";
 import { Img, Reveal, StarDivider, TextLink } from "./primitives";
-import { EditorialImage } from "./EditorialImage";
 
 export function Hero() {
   const v = assets.hero.video;
