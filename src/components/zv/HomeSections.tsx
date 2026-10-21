@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { assets } from "@/config/assets";
 import { categories, content } from "@/config/content";
 import { Img, Reveal, StarDivider, TextLink } from "./primitives";
+import { EditorialImage } from "./EditorialImage";
 
 export function Hero() {
   const v = assets.hero.video;
@@ -128,17 +129,11 @@ export function Campaign() {
   const c = content.campaign;
   return (
     <section className="surface-forest section-y overflow-hidden">
-      <div className="container-wide grid items-end gap-10 lg:grid-cols-12 lg:gap-0">
-        <Reveal variant="mask" className="ratio-landscape overflow-hidden lg:col-span-8 lg:row-start-1">
-          <Img asset={assets.campaign.main} />
+      <div className="container-wide grid items-center gap-10 md:grid-cols-2 lg:gap-16">
+        <Reveal variant="mask">
+          <EditorialImage asset={assets.productMedia.editorial["drive-hero-original"]} />
         </Reveal>
-        <Reveal
-          delay={200}
-          className="hidden ratio-portrait overflow-hidden lg:col-span-3 lg:col-start-10 lg:row-start-1 lg:block lg:-translate-y-24"
-        >
-          <Img asset={assets.campaign.detail} />
-        </Reveal>
-        <Reveal delay={300} className="flex flex-col gap-6 lg:col-span-6 lg:col-start-7 lg:row-start-2 lg:pt-16">
+        <Reveal delay={300} className="measure flex flex-col gap-6">
           <p className="type-label text-champagne">{c.label}</p>
           <p className="font-serif text-3xl leading-tight text-on-dark md:text-5xl">“{c.quote}”</p>
           <TextLink hash="story" tone="light">{c.cta}</TextLink>

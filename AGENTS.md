@@ -14,3 +14,4 @@
 - All images/videos are referenced through src/config/assets.ts; local files go in public/media/ — keeps assets replaceable in one place.
 - Motion reads --zv-duration-*/--zv-ease-* tokens so the reduced-motion block disables it globally.
 - Uploaded hero media uses CDN pointer imports in the central asset registry; keep the poster visible and only mount video when motion is allowed to avoid reduced-motion downloads.
+- Product source metadata and replaceable catalogue reads live in src/config/catalogue.ts; production images resolve only through src/config/assets.ts by asset ID, so verified data and media can be replaced independently.
