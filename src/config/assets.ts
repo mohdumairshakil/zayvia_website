@@ -20,6 +20,7 @@ import storyColonnade from "@/assets/story-colonnade.jpg";
 import heroVideo from "@/assets/zayvia-clean-lake.mp4.asset.json";
 import heroPoster from "@/assets/zayvia-clean-lake-poster.jpg.asset.json";
 import heroWordmark from "@/assets/zayvia-hero-wordmark-ivory.svg.asset.json";
+import originalEditorial from "@/assets/zv-editorial-hero-products-original.jpg.asset.json";
 
 export type ImageAsset = {
   src: string | null;
@@ -64,6 +65,17 @@ export const assets = {
   campaign: {
     main: wide(campaignSilk, "Forest-green silk flowing across a coastal limestone terrace"),
     detail: portrait(campaignBotanical, "Olive leaves casting shadows on cream stone"),
+  },
+  productMedia: {
+    cutouts: {} as Record<string, ImageAsset>,
+    editorial: {
+      "drive-hero-original": {
+        src: originalEditorial.url,
+        alt: "Two heart-shaped earrings photographed on their original grey display surface",
+        width: 900, height: 1600,
+      },
+    },
+    campaigns: {} as Record<string, ImageAsset>,
   },
   story: wide(storyColonnade, "Sunlit stone colonnade above the sea"),
   /** Real product photography — supplied by the owner later. */

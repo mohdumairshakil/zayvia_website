@@ -24,9 +24,9 @@ function Index() {
       <main>
         <Hero />
         <Philosophy />
+        <Campaign />
         <Collections />
         <Materials />
-        <Campaign />
         <Story />
       </main>
       <SiteFooter />
