@@ -23,7 +23,7 @@ export const sourceFolders: readonly SourceFolder[] = [
   ] },
 ];
 
-export type ProductCategory = "necklaces" | "bracelets" | "rings";
+export type ProductCategory = "necklaces" | "bracelets" | "rings" | "demi-parure";
 export type ProductRecord = {
   id: string;
   sku?: string;

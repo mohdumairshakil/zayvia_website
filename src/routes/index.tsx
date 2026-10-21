@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { SiteHeader } from "@/components/zv/SiteHeader";
 import { SiteFooter } from "@/components/zv/SiteFooter";
-import { Campaign, Collections, Hero, Materials, Philosophy, Story } from "@/components/zv/HomeSections";
+import { About, Campaign, Collections, Hero, HeroProducts, Materials, Philosophy, Story } from "@/components/zv/HomeSections";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -26,8 +26,10 @@ function Index() {
         <Philosophy />
         <Campaign />
         <Collections />
+        <HeroProducts />
         <Materials />
         <Story />
+        <About />
       </main>
       <SiteFooter />
     </>
