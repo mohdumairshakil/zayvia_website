@@ -3,6 +3,7 @@ export const nav = [
   { label: "Home", hash: "top" },
   { label: "Collections", hash: "collections" },
   { label: "Our Story", hash: "story" },
+  { label: "About", hash: "about" },
   { label: "Contact", hash: "contact" },
 ] as const;
 
@@ -10,6 +11,7 @@ export const categories = [
   { slug: "necklaces", label: "Necklaces" },
   { slug: "bracelets", label: "Bracelets" },
   { slug: "rings", label: "Rings" },
+  { slug: "demi-parure", label: "Demi-parure" },
 ] as const;
 
 export type CategorySlug = (typeof categories)[number]["slug"];
@@ -24,6 +26,7 @@ export const content = {
     cta: "Our story",
   },
   collections: { label: "The collections", title: "Discover by category" },
+  heroProducts: { label: "Hero products", title: "Signature pieces", empty: "Our signature pieces are being photographed. They will appear here soon." },
   materials: {
     label: "Crafted with care",
     quote: "Every detail begins with a material, a texture and a story.",
@@ -34,16 +37,16 @@ export const content = {
       { key: "rose", label: "Rose Gold Jewellery" },
     ],
   },
-  campaign: {
-    label: "The art of adornment",
+  story: {
+    label: "Beauty rooted in meaning",
     quote: "Beauty lives in the details, the moments and the stories we carry.",
     cta: "Discover our world",
   },
-  story: {
-    label: "Beauty rooted in meaning",
+  about: {
+    label: "About us",
     quote:
       "Every story is different. Every detail carries meaning. ZAYVIA celebrates the beauty of individuality through the art of adornment.",
-    cta: "Our story",
+    cta: "Contact us",
   },
   footer: {
     newsletterTitle: "Letters from ZAYVIA",

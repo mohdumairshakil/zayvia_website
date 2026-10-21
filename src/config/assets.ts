@@ -20,6 +20,7 @@ import storyColonnade from "@/assets/story-colonnade.jpg";
 import heroVideo from "@/assets/zayvia-clean-lake.mp4.asset.json";
 import heroPoster from "@/assets/zayvia-clean-lake-poster.jpg.asset.json";
 import heroWordmark from "@/assets/zayvia-hero-wordmark-ivory.svg.asset.json";
+import type { CategorySlug } from "@/config/content";
 import originalEditorial from "@/assets/zv-editorial-hero-products-original.jpg.asset.json";
 
 export type ImageAsset = {
@@ -56,7 +57,9 @@ export const assets = {
     necklaces: portrait(catNecklaces, "Champagne silk in warm natural light"),
     bracelets: portrait(catBracelets, "Deep forest-green velvet folds"),
     rings: portrait(catRings, "Sunlit carved limestone column"),
-  },
+    /** Empty slot: awaiting owner's coordinated-set photography. */
+    "demi-parure": { src: null, alt: "Demi-parure collection image coming soon", width: 1024, height: 1280 },
+  } as Record<CategorySlug, ImageAsset>,
   materials: {
     silver: portrait(matSilver, "Cool silver-grey mineral stone texture"),
     gold: portrait(matGold, "Golden sandstone in warm light"),
@@ -83,6 +86,7 @@ export const assets = {
     necklaces: [] as ImageAsset[],
     bracelets: [] as ImageAsset[],
     rings: [] as ImageAsset[],
+    "demi-parure": [] as ImageAsset[],
   },
 } as const;
 

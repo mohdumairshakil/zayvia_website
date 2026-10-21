@@ -78,7 +78,7 @@ export function TextLink({ hash, children, tone = "dark" }: { hash: string; chil
 }
 
 export function Img({ asset, className, eager }: { asset: ImageAsset; className?: string; eager?: boolean }) {
-  if (!asset.src) return <div className={cn("bg-stone", className)} role="img" aria-label={asset.alt} />;
+  if (!asset.src) return <div className={cn("h-full w-full bg-stone", className)} role="img" aria-label={asset.alt} />;
   return (
     <img
       src={asset.src}
