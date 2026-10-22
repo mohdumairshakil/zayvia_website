@@ -1,9 +1,11 @@
-import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { createFileRoute, Link, notFound, useNavigate } from "@tanstack/react-router";
 import { SiteHeader } from "@/components/zv/SiteHeader";
 import { SiteFooter } from "@/components/zv/SiteFooter";
 import { Img, StarDivider } from "@/components/zv/primitives";
 import { assets } from "@/config/assets";
 import { categories } from "@/config/content";
+import { toast } from "sonner";
+import { cartActions } from "@/hooks/use-cart";
 import { catalogue, formatINR, type ProductCategory } from "@/config/catalogue";
 
 export const Route = createFileRoute("/collections/$category")({
@@ -30,6 +32,7 @@ export const Route = createFileRoute("/collections/$category")({
 
 function CategoryPage() {
   const { slug, label } = Route.useLoaderData();
+  const navigate = useNavigate();
   const products = catalogue.list(slug as ProductCategory);
   return (
     <>
@@ -62,6 +65,18 @@ function CategoryPage() {
                   <h2 className="type-h2 text-primary">{p.name}</h2>
                   <p className="text-sm text-muted-foreground">{p.material}</p>
                   {p.price != null && <p className="type-button mt-auto pt-4 text-primary">{formatINR(p.price)}</p>}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      cartActions.add(p.id);
+                      toast.success(`${p.name} (${label}) added to your bag`, {
+                        action: { label: "View bag", onClick: () => navigate({ to: "/cart" }) },
+                      });
+                    }}
+                    className="type-button mt-2 min-h-11 border border-primary px-5 text-primary transition-zv hover:bg-primary hover:text-primary-foreground"
+                  >
+                    Add to bag
+                  </button>
                 </li>
               ))}
             </ul>

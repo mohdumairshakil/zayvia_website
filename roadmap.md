@@ -13,3 +13,7 @@
 - [x] Restore section order, split brand statement into Story, add About and Hero Products slot.
 - [x] Four categories incl. Demi-parure (empty image slot); no Earrings category.
 - [ ] Demi-parure and hero-product photography — waiting on owner's verified product photos and details.
+# Shop
+- [x] Nine placeholder products.
+- [x] Shopping bag, cart page, checkout placeholder.
+- [ ] Real checkout (Lovable Cloud + Razorpay) — awaiting instruction.
