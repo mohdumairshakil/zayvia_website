@@ -4,6 +4,7 @@ import { SiteFooter } from "@/components/zv/SiteFooter";
 import { Img, StarDivider } from "@/components/zv/primitives";
 import { assets } from "@/config/assets";
 import { categories } from "@/config/content";
+import { catalogue, formatINR, type ProductCategory } from "@/config/catalogue";
 
 export const Route = createFileRoute("/collections/$category")({
   loader: ({ params }) => {
@@ -29,6 +30,7 @@ export const Route = createFileRoute("/collections/$category")({
 
 function CategoryPage() {
   const { slug, label } = Route.useLoaderData();
+  const products = catalogue.list(slug as ProductCategory);
   return (
     <>
       <SiteHeader />
@@ -41,14 +43,30 @@ function CategoryPage() {
             <p className="type-label text-muted-foreground">The collection</p>
             <h1 className="type-h1 text-primary">{label}</h1>
             <StarDivider className="text-champagne" width="w-24" />
-            <p className="measure text-muted-foreground">
-              Our {label.toLowerCase()} are being photographed now. The full collection will appear here soon.
-            </p>
+            {products.length === 0 && (
+              <p className="measure text-muted-foreground">
+                Our {label.toLowerCase()} are being photographed now. The full collection will appear here soon.
+              </p>
+            )}
             <Link to="/" hash="collections" className="link-zv type-button text-primary">
               <span aria-hidden>←</span> All collections
             </Link>
           </div>
         </section>
+        {products.length > 0 && (
+          <section aria-label={`${label} pieces`} className="container-wide pb-24">
+            <ul className="grid gap-px border border-border bg-border sm:grid-cols-2 lg:grid-cols-3">
+              {products.map((p) => (
+                <li key={p.id} id={p.id} data-sku={p.sku} className="flex flex-col gap-3 bg-background p-8 md:p-10">
+                  <p className="type-label text-muted-foreground">{label}</p>
+                  <h2 className="type-h2 text-primary">{p.name}</h2>
+                  <p className="text-sm text-muted-foreground">{p.material}</p>
+                  {p.price != null && <p className="type-button mt-auto pt-4 text-primary">{formatINR(p.price)}</p>}
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
       </main>
       <SiteFooter />
     </>
