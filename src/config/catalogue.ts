@@ -29,7 +29,9 @@ export type ProductRecord = {
   sku?: string;
   name: string;
   category: ProductCategory;
-  material?: "925-silver" | "gold-plated" | "rose-gold";
+  /** Display label exactly as supplied by the owner. */
+  material?: string;
+  /** Integer rupees. */
   price?: number;
   currency?: "INR";
   description?: string;
@@ -41,8 +43,30 @@ export type ProductRecord = {
   isFeatured: boolean;
   isActive: boolean;
 };
-// No records until actual names, categories and product identities are confirmed.
-const products: readonly ProductRecord[] = [];
+
+/** Owner-supplied placeholder lineup (22 Oct 2026). No images, stock or descriptions yet. */
+const placeholder = (category: ProductCategory, code: string, letter: "A" | "B" | "C", price: number): ProductRecord => ({
+  id: `${category}-prod-${letter.toLowerCase()}`,
+  sku: `ZV-${code}-${letter}`,
+  name: `Prod_${letter}`,
+  category,
+  material: "925 Silver with LB_Dia",
+  price,
+  currency: "INR",
+  editorialAssetIds: [],
+  isFeatured: false,
+  isActive: true,
+});
+const lineup = (category: ProductCategory, code: string, price: number) =>
+  (["A", "B", "C"] as const).map((l) => placeholder(category, code, l, price));
+
+const products: readonly ProductRecord[] = [
+  ...lineup("necklaces", "NK", 5000),
+  ...lineup("bracelets", "BR", 4000),
+  ...lineup("rings", "RG", 3000),
+];
+
+export const formatINR = (n: number) => `₹${n.toLocaleString("en-IN")}`;
 export const catalogue = {
   list: (category?: ProductCategory) => products.filter((p) => p.isActive && (!category || p.category === category)),
   find: (id: string) => products.find((p) => p.isActive && p.id === id),
