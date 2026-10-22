@@ -59,7 +59,7 @@ function CategoryPage() {
               {products.map((p) => (
                 <li key={p.id} id={p.id} data-sku={p.sku} className="flex flex-col gap-3 bg-background p-8 md:p-10">
                   <p className="type-label text-muted-foreground">{label}</p>
-                  <h2 className="type-h3 text-primary">{p.name}</h2>
+                  <h2 className="type-h2 text-primary">{p.name}</h2>
                   <p className="text-sm text-muted-foreground">{p.material}</p>
                   {p.price != null && <p className="type-button mt-auto pt-4 text-primary">{formatINR(p.price)}</p>}
                 </li>
