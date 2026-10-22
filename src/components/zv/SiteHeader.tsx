@@ -5,11 +5,14 @@ import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { assets } from "@/config/assets";
 import { nav } from "@/config/content";
+import { useCart } from "@/hooks/use-cart";
+import { countItems } from "@/lib/cart";
 
 /** `overlay` = transparent over the hero until the page is scrolled. */
 export function SiteHeader({ overlay = false }: { overlay?: boolean }) {
   const [scrolled, setScrolled] = useState(!overlay);
   const [open, setOpen] = useState(false);
+  const count = countItems(useCart());
 
   useEffect(() => {
     if (!overlay) return;
@@ -60,9 +63,14 @@ export function SiteHeader({ overlay = false }: { overlay?: boolean }) {
           <button type="button" aria-label="Search" className={iconBtn} onClick={() => placeholder("Search")}>
             <Search className="size-[18px]" strokeWidth={1.25} />
           </button>
-          <button type="button" aria-label="Shopping bag" className={iconBtn} onClick={() => placeholder("The shopping bag")}>
+          <Link to="/cart" aria-label={`Shopping bag, ${count} item${count === 1 ? "" : "s"}`} className={cn(iconBtn, "relative")}>
             <ShoppingBag className="size-[18px]" strokeWidth={1.25} />
-          </button>
+            {count > 0 && (
+              <span aria-hidden data-testid="cart-count" className="absolute right-0.5 top-0.5 grid min-w-4 place-items-center rounded-full bg-champagne px-1 text-[10px] leading-4 text-primary">
+                {count}
+              </span>
+            )}
+          </Link>
           <button
             type="button"
             aria-label={open ? "Close menu" : "Open menu"}
