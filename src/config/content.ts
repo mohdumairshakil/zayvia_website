@@ -26,7 +26,7 @@ export const content = {
     cta: "Our story",
   },
   collections: { label: "The collections", title: "Discover by category" },
-  heroProducts: { label: "Hero products", title: "Signature pieces", empty: "Our signature pieces are being photographed. They will appear here soon." },
+  heroProducts: { label: "\n", title: "Signature pieces", empty: "Our signature pieces are being photographed. They will appear here soon." },
   materials: {
     label: "Crafted with care",
     quote: "Every detail begins with a material, a texture and a story.",
