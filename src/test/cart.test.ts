@@ -18,7 +18,7 @@ describe("cart", () => {
     expect(countItems(removeItem(items, "necklaces-prod-b"))).toBe(0);
   });
   it("caps quantity at the maximum", () => {
-    expect(setQty(addItem([], "bracelets-prod-c"), "bracelets-prod-c", 99)[0].qty).toBe(MAX_QTY);
+    expect(setQty(addItem([], "bracelets-prod-c"), "bracelets-prod-c", 99)[0]?.qty).toBe(MAX_QTY);
   });
   it("drops invalid or unknown stored data and ignores stored prices", () => {
     expect(sanitize("junk")).toEqual([]);
