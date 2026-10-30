@@ -36,7 +36,7 @@ export function Hero() {
       <div className="hero-scrim absolute inset-0" aria-hidden />
       <div className="hero-content relative z-10 flex h-full flex-col items-center justify-center text-center">
         <h1 className="sr-only">ZAYVIA — Jewellery for your story</h1>
-        <img src={assets.hero.wordmark.src} alt={assets.hero.wordmark.alt} width={assets.hero.wordmark.width} height={assets.hero.wordmark.height} className="hero-wordmark" />
+        <img src={assets.brand.wordmarkIvory.src} alt={assets.brand.wordmarkIvory.alt} width={assets.brand.wordmarkIvory.width} height={assets.brand.wordmarkIvory.height} className="hero-wordmark" />
         <StarDivider className="hero-signature text-champagne" width="w-44" />
         <p className="hero-tagline type-label">
           {content.hero.tagline}
