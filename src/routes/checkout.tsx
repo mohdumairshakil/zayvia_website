@@ -53,6 +53,14 @@ const FIELDS = [
   { name: "pincode", label: "Pincode", autoComplete: "postal-code", type: "text" },
 ] as const;
 
+/** Razorpay only pre-fills mobile numbers in +91XXXXXXXXXX form. */
+function toE164(phone: string) {
+  const digits = phone.replace(/\D/g, "");
+  if (digits.length === 10) return `+91${digits}`;
+  if (digits.length === 12 && digits.startsWith("91")) return `+${digits}`;
+  return phone;
+}
+
 function CheckoutPage() {
   const items = useCart();
   const count = countItems(items);
@@ -80,7 +88,7 @@ function CheckoutPage() {
         order_id: order.orderId,
         name: "ZAYVIA",
         description: "The Art of Adornment",
-        prefill: { name: customer.name, email: customer.email, contact: customer.phone },
+        prefill: { name: customer.name, email: customer.email, contact: toE164(customer.phone) },
         theme: { color: "#1C3D36" },
         handler: async (resp: RzpResponse) => {
           const result = await verify({ data: resp }).catch(() => null);
