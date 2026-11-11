@@ -1,69 +1,70 @@
 /** Razorpay Standard Checkout: server-side order creation + signature verification. */
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { sanitize, toLines } from "@/lib/cart";
-
-const customerSchema = z.object({
-  name: z.string().trim().min(2).max(100),
-  email: z.string().trim().email().max(255),
-  phone: z.string().trim().regex(/^[0-9+\s-]{10,15}$/),
-  address: z.string().trim().min(5).max(300),
-  city: z.string().trim().min(2).max(80),
-  state: z.string().trim().min(2).max(80),
-  pincode: z.string().trim().regex(/^[1-9][0-9]{5}$/),
-});
-
-const createSchema = z.object({
-  items: z.array(z.object({ productId: z.string().max(64), qty: z.number().int().min(1).max(10) })).min(1).max(50),
-  customer: customerSchema,
-});
+import { addressText, createCheckoutSchema, hmacSha256Hex, safeEqual, trustedCart } from "@/lib/checkout";
+export { hmacSha256Hex } from "@/lib/checkout";
 
 export const createRazorpayOrder = createServerFn({ method: "POST" })
-  .inputValidator((d) => createSchema.parse(d))
+  .inputValidator((d) => createCheckoutSchema.parse(d))
   .handler(async ({ data }) => {
     const keyId = process.env["RAZORPAY_KEY_ID"];
     const keySecret = process.env["RAZORPAY_KEY_SECRET"];
     if (!keyId || !keySecret) return { ok: false as const, error: "Payments are not configured yet." };
 
     // Prices are always re-derived from the catalogue — never trusted from the browser.
-    const lines = toLines(sanitize(data.items));
-    const subtotal = lines.reduce((n, l) => n + l.lineTotal, 0);
+    const { lines, subtotal } = trustedCart(data.items);
     const amount = subtotal * 100;
     if (lines.length === 0 || amount < 100) return { ok: false as const, error: "Your bag is empty." };
 
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const c = data.customer;
+    const fingerprint = await hmacSha256Hex(JSON.stringify({ items: data.items, customer: c, subtotal }), keySecret);
+    const { data: prior, error: priorError } = await supabaseAdmin.from("orders").select("id,status,razorpay_order_id,checkout_fingerprint").eq("checkout_key", data.checkoutKey).maybeSingle();
+    if (priorError) return { ok: false as const, error: "We couldn't check your order. Please try again." };
+    if (prior) {
+      if (prior.checkout_fingerprint !== fingerprint) return { ok: false as const, error: "These checkout details have changed. Please start a new checkout attempt." };
+      if (prior.status === "paid") return { ok: false as const, error: "This order has already been paid. Please do not pay again." };
+      if (!prior.razorpay_order_id) return { ok: false as const, error: "Your order is still being prepared. Please wait before retrying." };
+      return { ok: true as const, keyId, orderId: prior.razorpay_order_id, amount, currency: "INR", reference: prior.id };
+    }
     const { data: order, error } = await supabaseAdmin
       .from("orders")
       .insert({
-        customer_name: c.name, email: c.email, phone: c.phone, address: c.address,
-        city: c.city, state: c.state, pincode: c.pincode, subtotal, currency: "INR",
+        customer_name: c.name, email: c.email, phone: `${c.dialCode}${c.phone.replace(/[\s-]/g, "")}`, address: addressText(c.shipping),
+        city: c.shipping.city, state: c.shipping.state, pincode: c.shipping.pincode, subtotal, total_amount: subtotal, currency: "INR",
+        shipping_address: c.shipping, billing_address: c.billing ?? c.shipping,
+        delivery_instructions: c.instructions, checkout_key: data.checkoutKey, checkout_fingerprint: fingerprint,
       })
       .select("id")
       .single();
     if (error || !order) {
-      console.error("order insert failed", error);
       return { ok: false as const, error: "We couldn't start your order. Please try again." };
     }
-    await supabaseAdmin.from("order_items").insert(
+    const { error: itemError } = await supabaseAdmin.from("order_items").insert(
       lines.map((l) => ({
         order_id: order.id, product_id: l.product.id, product_name: l.product.name,
         quantity: l.qty, unit_price: l.unitPrice,
       })),
     );
+    if (itemError) {
+      await supabaseAdmin.from("orders").update({ status: "failed", checkout_key: null }).eq("id", order.id);
+      return { ok: false as const, error: "We couldn't save your order items. Please try again." };
+    }
 
     const res = await fetch("https://api.razorpay.com/v1/orders", {
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: `Basic ${btoa(`${keyId}:${keySecret}`)}` },
-      body: JSON.stringify({ amount, currency: "INR", receipt: order.id.slice(0, 40) }),
+      body: JSON.stringify({ amount, currency: "INR", receipt: order.id.slice(0, 40), notes: { zayvia_order_id: order.id, customer_name: c.name, email: c.email, phone: `${c.dialCode}${c.phone.replace(/[\s-]/g, "")}`, country: "India", address_line_1: c.shipping.line1, address_line_2: c.shipping.line2, landmark: c.shipping.landmark, pincode: c.shipping.pincode, city: c.shipping.city, state: c.shipping.state } }),
     });
     if (!res.ok) {
-      console.error("razorpay order failed", res.status, await res.text());
-      await supabaseAdmin.from("orders").update({ status: "failed" }).eq("id", order.id);
+      await supabaseAdmin.from("orders").update({ status: "failed", checkout_key: null }).eq("id", order.id);
       return { ok: false as const, error: res.status === 401 ? "Payment provider authentication failed." : "Payment provider is unavailable. Please try again." };
     }
-    const rzp = (await res.json()) as { id: string; amount: number; currency: string };
-    await supabaseAdmin.from("orders").update({ razorpay_order_id: rzp.id }).eq("id", order.id);
+    const parsed = z.object({ id: z.string(), amount: z.number().int(), currency: z.string() }).safeParse(await res.json());
+    if (!parsed.success || parsed.data.amount !== amount || parsed.data.currency !== "INR") return { ok: false as const, error: "The payment session could not be confirmed. Please contact us before retrying." };
+    const rzp = parsed.data;
+    const { error: linkError } = await supabaseAdmin.from("orders").update({ razorpay_order_id: rzp.id }).eq("id", order.id);
+    if (linkError) return { ok: false as const, error: "We couldn't link your payment session. Please contact us before retrying." };
 
     return { ok: true as const, keyId, orderId: rzp.id, amount: rzp.amount, currency: rzp.currency, reference: order.id };
   });
@@ -74,20 +75,6 @@ const verifySchema = z.object({
   razorpay_signature: z.string().regex(/^[a-f0-9]{64}$/),
 });
 
-export async function hmacSha256Hex(message: string, secret: string) {
-  const enc = new TextEncoder();
-  const key = await crypto.subtle.importKey("raw", enc.encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
-  const sig = await crypto.subtle.sign("HMAC", key, enc.encode(message));
-  return [...new Uint8Array(sig)].map((b) => b.toString(16).padStart(2, "0")).join("");
-}
-
-function safeEqual(a: string, b: string) {
-  if (a.length !== b.length) return false;
-  let r = 0;
-  for (let i = 0; i < a.length; i++) r |= a.charCodeAt(i) ^ b.charCodeAt(i);
-  return r === 0;
-}
-
 export const verifyRazorpayPayment = createServerFn({ method: "POST" })
   .inputValidator((d) => verifySchema.parse(d))
   .handler(async ({ data }) => {
@@ -95,15 +82,8 @@ export const verifyRazorpayPayment = createServerFn({ method: "POST" })
     if (!keySecret) return { ok: false as const, error: "Payments are not configured yet." };
     const expected = await hmacSha256Hex(`${data.razorpay_order_id}|${data.razorpay_payment_id}`, keySecret);
     if (!safeEqual(expected, data.razorpay_signature)) {
-      return { ok: false as const, error: "We couldn't verify this payment. You have not been charged twice — please contact us." };
+      return { ok: false as const, error: "We couldn't verify this payment. Please contact us before paying again." };
     }
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { data: order } = await supabaseAdmin
-      .from("orders")
-      .update({ status: "paid", razorpay_payment_id: data.razorpay_payment_id, razorpay_signature: data.razorpay_signature })
-      .eq("razorpay_order_id", data.razorpay_order_id)
-      .select("id")
-      .single();
-    if (!order) return { ok: false as const, error: "Order not found." };
-    return { ok: true as const, reference: order.id };
+    const { confirmCapturedPayment } = await import("@/lib/payment-confirmation.server");
+    return confirmCapturedPayment(data.razorpay_order_id, data.razorpay_payment_id, data.razorpay_signature);
   });
