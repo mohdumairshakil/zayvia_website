@@ -25,7 +25,8 @@
 - [ ] Production catalogue, inventory and shipping/tax setup — awaiting verified owner data; current nine products remain supplied placeholders.
 
 # Phase 1 — private product administration
-- [ ] Create admin-only products, galleries, role checks and atomic initial setup infrastructure.
-- [ ] Add administrator setup, login, recovery and protected dashboard.
-- [ ] Add product editing, inventory, image upload and reviewed PDF cropping/import.
-- [ ] Test permissions and workflows; report configuration or account-testing blockers without changing the storefront.
+- [x] Create admin-only products, galleries, role checks and atomic initial setup infrastructure.
+- [x] Add administrator setup, login, recovery and protected dashboard.
+- [x] Add product editing, inventory, image upload and reviewed PDF cropping/import.
+- [x] Test real product creation/edit/delete, PDF crop/gallery persistence, inventory, sign-out and non-admin permissions; temporary accounts and data removed.
+- [ ] Complete owner's first-admin setup and email recovery verification — owner must create the account using the configured email and confirm the delivered email; no owner password was requested or set.
