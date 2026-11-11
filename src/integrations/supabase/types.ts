@@ -97,6 +97,7 @@ export type Database = {
           shipping_address: Json | null
           state: string
           status: string
+          stock_reserved: boolean
           subtotal: number
           total_amount: number | null
           updated_at: string
@@ -121,6 +122,7 @@ export type Database = {
           shipping_address?: Json | null
           state: string
           status?: string
+          stock_reserved?: boolean
           subtotal: number
           total_amount?: number | null
           updated_at?: string
@@ -145,6 +147,7 @@ export type Database = {
           shipping_address?: Json | null
           state?: string
           status?: string
+          stock_reserved?: boolean
           subtotal?: number
           total_amount?: number | null
           updated_at?: string
@@ -210,6 +213,7 @@ export type Database = {
           plating: string
           price: number
           publication_status: string
+          reserved_quantity: number
           sku: string
           stock_quantity: number
           stock_status: string
@@ -235,6 +239,7 @@ export type Database = {
           plating?: string
           price: number
           publication_status?: string
+          reserved_quantity?: number
           sku: string
           stock_quantity?: number
           stock_status?: string
@@ -260,6 +265,7 @@ export type Database = {
           plating?: string
           price?: number
           publication_status?: string
+          reserved_quantity?: number
           sku?: string
           stock_quantity?: number
           stock_status?: string
@@ -322,6 +328,14 @@ export type Database = {
     Functions: {
       claim_admin_setup: { Args: { token: string }; Returns: boolean }
       complete_admin_setup: { Args: { target_user: string }; Returns: boolean }
+      confirm_product_order: {
+        Args: {
+          order_uuid: string
+          payment_id: string
+          payment_signature?: string
+        }
+        Returns: boolean
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -329,7 +343,21 @@ export type Database = {
         }
         Returns: boolean
       }
+      prepare_product_order: {
+        Args: {
+          checkout_uuid: string
+          customer: Json
+          expected_total: number
+          fingerprint: string
+          items: Json
+        }
+        Returns: Json
+      }
       release_admin_setup: { Args: { token: string }; Returns: undefined }
+      release_product_order: {
+        Args: { order_uuid: string }
+        Returns: undefined
+      }
       reserve_admin_setup: {
         Args: { target_user: string; token: string }
         Returns: boolean
