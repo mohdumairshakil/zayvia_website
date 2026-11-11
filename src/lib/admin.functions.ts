@@ -68,6 +68,7 @@ export const saveGallery = createServerFn({method:'POST'}).middleware([requireAd
   const {error}=await context.supabase.rpc('save_product_gallery',{target_product:data.id,images:data.images});if(error)throw new Error('Could not save photographs.');return {ok:true};
 });
 export const deleteAdminProduct=createServerFn({method:'POST'}).middleware([requireAdmin]).inputValidator((raw)=>z.object({id:z.string().uuid()}).parse(raw)).handler(async ({data,context})=>{
+  const {data:product,error:productError}=await context.supabase.from('products').select('reserved_quantity').eq('id',data.id).single();if(productError||!product)throw new Error('Product not found.');if(product.reserved_quantity>0)throw new Error('This product has pending payment reservations and cannot be deleted.');
   const {data:images,error}=await context.supabase.from('product_images').select('storage_path').eq('product_id',data.id);if(error)throw new Error('Could not read product photographs.');
   if(images.length){const {error:storageError}=await context.supabase.storage.from('product-images').remove(images.map(i=>i.storage_path));if(storageError)throw new Error('Could not remove photographs; product retained.');}
   const {error:deleteError}=await context.supabase.from('products').delete().eq('id',data.id);if(deleteError)throw new Error('Could not delete product.');return {ok:true};

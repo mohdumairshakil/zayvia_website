@@ -1,0 +1,1 @@
+ALTER POLICY visitors_read_published_photos ON storage.objects USING(bucket_id='product-images' AND EXISTS(SELECT 1 FROM public.product_images i JOIN public.products p ON p.id=i.product_id WHERE i.storage_path=storage.objects.name AND p.publication_status='Published'));
