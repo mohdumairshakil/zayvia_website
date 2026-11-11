@@ -67,6 +67,7 @@ function CheckoutPage() {
   const [summaryOpen, setSummaryOpen] = useState(true);
   const attempt = useRef<{ key: string; payload: string } | null>(null);
   const submitting = useRef(false);
+  const confirming = useRef(false);
 
   useEffect(() => {
     try {
@@ -84,8 +85,19 @@ function CheckoutPage() {
     setSummaryOpen(window.matchMedia("(min-width: 1024px)").matches);
   }, []);
   useEffect(() => { if (ready && !paidRef) { try { sessionStorage.setItem(SESSION_KEY, JSON.stringify({ customer, attempt: attempt.current, pending })); } catch { /* retain draft in memory */ } } }, [customer, ready, pending, paidRef]);
+  useEffect(() => {
+    setErrors((previous) => {
+      if (!Object.keys(previous).length) return previous;
+      const parsed = customerSchema.safeParse(customer);
+      const next: Record<string, string> = {};
+      if (!parsed.success) for (const issue of parsed.error.issues) { const key = issue.path.join("."); if (previous[key]) next[key] = issue.message; }
+      return next;
+    });
+  }, [customer]);
 
   async function confirm(response: RzpResponse) {
+    if (confirming.current) return;
+    confirming.current = true;
     setBusy(true); setPending(response); setError(null);
     try {
       sessionStorage.setItem(SESSION_KEY, JSON.stringify({ customer, attempt: attempt.current, pending: response }));
@@ -95,7 +107,7 @@ function CheckoutPage() {
       if (result.ok) { setPaidRef(result.reference); setPending(null); cartActions.clear(); try { sessionStorage.removeItem(SESSION_KEY); } catch { /* optional storage */ } }
       else setError(result.error);
     } catch { setError("We couldn't confirm your payment yet. Please do not pay again; check its status below."); }
-    finally { setBusy(false); submitting.current = false; }
+    finally { setBusy(false); submitting.current = false; confirming.current = false; }
   }
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
@@ -123,7 +135,7 @@ function CheckoutPage() {
         prefill: { name: customer.name, email: customer.email, contact: `${customer.dialCode}${customer.phone.replace(/[\s-]/g, "")}` },
         theme: { color: getComputedStyle(document.documentElement).getPropertyValue("--zv-forest").trim() },
         handler: (response: RzpResponse) => { void confirm(response); },
-        modal: { ondismiss: () => { if (submitting.current) { setBusy(false); submitting.current = false; setError("Payment window closed. Your bag and delivery details are saved; check any pending payment before retrying."); } } },
+        modal: { ondismiss: () => { if (submitting.current && !confirming.current) { setBusy(false); submitting.current = false; setError("Payment window closed. Your bag and delivery details are saved; check any pending payment before retrying."); } } },
       });
       rzp.on("payment.failed", (response) => { setError(response.error?.description ?? "Payment failed. Your bag and details are saved for retry."); });
       rzp.open();
