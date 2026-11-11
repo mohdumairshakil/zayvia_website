@@ -16,4 +16,7 @@
 # Shop
 - [x] Nine placeholder products.
 - [x] Shopping bag, cart page, checkout placeholder.
-- [ ] Real checkout (Lovable Cloud + Razorpay) — awaiting instruction.
+- [ ] Refined checkout, structured delivery/billing details and PIN lookup.
+- [ ] Saved addresses with owner-only access and session-preserved guest details.
+- [ ] Retry-safe Razorpay orders, captured-payment verification and signed webhook.
+- [ ] Verify checkout and report external configuration blockers.
