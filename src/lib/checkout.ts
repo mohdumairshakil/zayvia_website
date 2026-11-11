@@ -1,5 +1,6 @@
 import { z } from "zod";
-import { sanitize, toLines, type CartItem } from "@/lib/cart";
+import type { CartItem } from "@/lib/cart";
+import { validateTrustedProducts, type ShopProduct } from "@/lib/products";
 
 // Only the existing Indian delivery flow is supported; expand after shipping is configured.
 export const shippingCountries = [{ code: "IN", name: "India", dialCode: "+91" }] as const;
@@ -32,14 +33,7 @@ export const createCheckoutSchema = z.object({
   items: z.array(z.object({ productId: z.string().max(64), qty: z.number().int().min(1).max(10) })).min(1).max(50),
   customer: customerSchema,
 });
-export function trustedCart(items: CartItem[]) {
-  const clean = sanitize(items);
-  if (clean.length !== items.length || clean.some((i, n) => i.productId !== items[n]?.productId || i.qty !== items[n]?.qty)) throw new Error("Your bag has changed. Review it before paying.");
-  const lines = toLines(clean);
-  if (!lines.length) throw new Error("Your bag is empty.");
-  for (const line of lines) if (line.product.inventory !== undefined && line.qty > line.product.inventory) throw new Error(`${line.product.name} has insufficient stock.`);
-  return { lines, subtotal: lines.reduce((sum, l) => sum + l.lineTotal, 0) };
-}
+export function trustedCart(items: CartItem[], products: ShopProduct[]) { return validateTrustedProducts(items, products); }
 export function addressText(a: DeliveryAddress) { return [a.line1, a.line2, a.landmark].filter(Boolean).join(", "); }
 export function postalLocation(raw: unknown): { city: string; state: string; localities: string[] } | null {
   const result = z.array(z.object({ Status: z.string(), PostOffice: z.array(z.object({ District: z.string(), State: z.string(), Name: z.string() })).nullable() })).safeParse(raw);

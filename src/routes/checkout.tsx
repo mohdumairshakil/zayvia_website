@@ -13,7 +13,10 @@ import { CheckoutSavedAddresses } from "@/components/zv/CheckoutSavedAddresses";
 import { CheckoutSummary } from "@/components/zv/CheckoutSummary";
 import { assets } from "@/config/assets";
 import { cartActions, useCart } from "@/hooks/use-cart";
-import { subtotal, toLines } from "@/lib/cart";
+import { useShopBag } from "@/hooks/use-shop-bag";
+import { bagIssues } from "@/lib/cart";
+import { shopProductsQuery } from "@/lib/product-queries";
+import { ShopError, ShopNotFound, ShopPending } from "@/components/zv/ShopStates";
 import { formatINR } from "@/config/catalogue";
 import { customerSchema, dialingCodes, emptyAddress, emptyCustomer, type CheckoutCustomer } from "@/lib/checkout";
 import { createRazorpayOrder, verifyRazorpayPayment } from "@/lib/payments.functions";
@@ -30,6 +33,8 @@ export const Route = createFileRoute("/checkout")({
       { name: "robots", content: "noindex" },
     ],
   }),
+  loader: ({context}) => context.queryClient.ensureQueryData(shopProductsQuery()),
+  errorComponent: ShopError, notFoundComponent: ShopNotFound, pendingComponent: ShopPending,
   component: CheckoutPage,
 });
 
@@ -53,9 +58,7 @@ function loadRazorpay(): Promise<boolean> {
 const SESSION_KEY = "zayvia.checkout.v2";
 
 function CheckoutPage() {
-  const items = useCart();
-  const lines = toLines(items);
-  const total = subtotal(items);
+  const { items, lines, total, issues, refetch } = useShopBag();
   const createOrder = useServerFn(createRazorpayOrder), verify = useServerFn(verifyRazorpayPayment);
   const [customer, setCustomer] = useState<CheckoutCustomer>(emptyCustomer);
   const [ready, setReady] = useState(false);
@@ -116,6 +119,7 @@ function CheckoutPage() {
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (submitting.current || busy || pending || !items.length) return;
+    if (issues.length) { setError(issues[0]?.message ?? "Review your bag before paying."); return; }
     const parsed = customerSchema.safeParse(customer);
     if (!parsed.success) {
       const issues: Record<string, string> = {};
@@ -126,6 +130,10 @@ function CheckoutPage() {
     }
     setErrors({}); setError(null); setBusy(true); submitting.current = true;
     try {
+      const refreshed = await refetch();
+      if (refreshed.error) throw new Error("Could not check current products. Please try again.");
+      const currentIssues = bagIssues(items, refreshed.data ?? []);
+      if (currentIssues.length) throw new Error(currentIssues[0]?.message ?? "Review your bag before paying.");
       if (!(await loadRazorpay()) || !window.Razorpay) throw new Error("Couldn't load the payment window. Check your connection and try again.");
       const payload = JSON.stringify({ items, customer: parsed.data });
       if (!attempt.current || attempt.current.payload !== payload) attempt.current = { key: crypto.randomUUID(), payload };
@@ -159,7 +167,7 @@ function CheckoutPage() {
           <section className="checkout-section"><div className="mb-2 flex items-baseline gap-3"><span className="text-xs text-muted-foreground">02</span><h2 className="font-serif text-2xl text-primary">Delivery address</h2></div><p className="mb-6 text-sm text-muted-foreground">Where should we deliver your ZAYVIA order?</p><CheckoutSavedAddresses address={customer.shipping} onSelect={(shipping) => setCustomer((c) => ({ ...c, shipping }))} disabled={locked} /><CheckoutAddress value={customer.shipping} onChange={(shipping) => setCustomer((c) => ({ ...c, shipping }))} errors={errors} disabled={locked} /></section>
           <section className="checkout-section"><h2 className="mb-5 font-serif text-2xl text-primary">Delivery preferences</h2><Label htmlFor="instructions" className="text-sm font-normal">Delivery instructions (optional)</Label><Textarea id="instructions" value={customer.instructions} onChange={(e) => update("instructions", e.target.value)} maxLength={500} placeholder="Anything we should know about this address?" className="mt-2 min-h-24 rounded-none shadow-none" disabled={locked} /><p className="mt-3 text-xs text-muted-foreground">Delivery methods and estimated dates are not yet configured.</p></section>
           <section className="checkout-section"><h2 className="mb-5 font-serif text-2xl text-primary">Billing address</h2><div className="flex items-center gap-3"><Checkbox id="different-billing" checked={!!customer.billing} onCheckedChange={(checked) => setCustomer((c) => ({ ...c, billing: checked ? { ...emptyAddress } : null }))} disabled={locked} /><Label htmlFor="different-billing" className="cursor-pointer text-sm font-normal">Use a different billing address</Label></div>{customer.billing ? <div className="mt-6"><CheckoutAddress prefix="billing" value={customer.billing} onChange={(billing) => setCustomer((c) => ({ ...c, billing }))} errors={errors} disabled={locked} /></div> : <p className="mt-2 text-xs text-muted-foreground">Same as delivery address.</p>}</section>
-          <div className="border-t border-border pt-7">{error && <p role="alert" className="mb-5 border-l-2 border-destructive pl-4 text-sm text-destructive">{error}</p>}{pending ? <Button type="button" className="h-14 w-full rounded-none shadow-none" disabled={busy} onClick={() => { void confirm(pending); }}>{busy ? "Checking payment…" : "Check payment status"}<ShieldCheck /></Button> : <Button type="submit" disabled={busy || !lines.length} className="h-14 w-full rounded-none shadow-none">{busy ? "Opening secure payment…" : `Continue to payment · ${formatINR(total)}`}<ArrowRight /></Button>}<div className="mt-5 flex items-start justify-center gap-2 text-xs text-muted-foreground"><LockKeyhole className="mt-0.5 size-3.5 shrink-0" /><p>Secure payment with Razorpay. Card details are never stored by ZAYVIA.</p></div></div>
+          <div className="border-t border-border pt-7">{issues.length>0&&<p role="alert" className="mb-5 text-sm text-destructive">{issues[0]?.message} <Link to="/cart" className="underline">Review your bag</Link></p>}{error && <p role="alert" className="mb-5 border-l-2 border-destructive pl-4 text-sm text-destructive">{error}</p>}{pending ? <Button type="button" className="h-14 w-full rounded-none shadow-none" disabled={busy} onClick={() => { void confirm(pending); }}>{busy ? "Checking payment…" : "Check payment status"}<ShieldCheck /></Button> : <Button type="submit" disabled={busy || !lines.length || issues.length>0} className="h-14 w-full rounded-none shadow-none">{busy ? "Opening secure payment…" : `Continue to payment · ${formatINR(total)}`}<ArrowRight /></Button>}<div className="mt-5 flex items-start justify-center gap-2 text-xs text-muted-foreground"><LockKeyhole className="mt-0.5 size-3.5 shrink-0" /><p>Secure payment with Razorpay. Card details are never stored by ZAYVIA.</p></div></div>
         </form>
       </div>}
     </main>
