@@ -1,7 +1,7 @@
 /** Razorpay Standard Checkout: server-side order creation + signature verification. */
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { addressText, createCheckoutSchema, hmacSha256Hex, safeEqual, trustedCart } from "@/lib/checkout";
+import { addressText, createCheckoutSchema, hmacSha256Hex, safeEqual } from "@/lib/checkout";
 export { hmacSha256Hex } from "@/lib/checkout";
 
 export const createRazorpayOrder = createServerFn({ method: "POST" })
@@ -11,45 +11,28 @@ export const createRazorpayOrder = createServerFn({ method: "POST" })
     const keySecret = process.env["RAZORPAY_KEY_SECRET"];
     if (!keyId || !keySecret) return { ok: false as const, error: "Payments are not configured yet." };
 
-    // Prices are always re-derived from the catalogue — never trusted from the browser.
-    const { lines, subtotal } = trustedCart(data.items);
-    const amount = subtotal * 100;
-    if (lines.length === 0 || amount < 100) return { ok: false as const, error: "Your bag is empty." };
-
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const c = data.customer;
-    const fingerprint = await hmacSha256Hex(JSON.stringify({ items: data.items, customer: c, subtotal }), keySecret);
-    const { data: prior, error: priorError } = await supabaseAdmin.from("orders").select("id,status,razorpay_order_id,checkout_fingerprint").eq("checkout_key", data.checkoutKey).maybeSingle();
+    const fingerprint = await hmacSha256Hex(JSON.stringify({ items: data.items, customer: c }), keySecret);
+    const { data: prior, error: priorError } = await supabaseAdmin.from("orders").select("id,status,subtotal,razorpay_order_id,checkout_fingerprint").eq("checkout_key", data.checkoutKey).maybeSingle();
     if (priorError) return { ok: false as const, error: "We couldn't check your order. Please try again." };
     if (prior) {
       if (prior.checkout_fingerprint !== fingerprint) return { ok: false as const, error: "These checkout details have changed. Please start a new checkout attempt." };
       if (prior.status === "paid") return { ok: false as const, error: "This order has already been paid. Please do not pay again." };
       if (!prior.razorpay_order_id) return { ok: false as const, error: "Your order is still being prepared. Please wait before retrying." };
-      return { ok: true as const, keyId, orderId: prior.razorpay_order_id, amount, currency: "INR", reference: prior.id };
+      return { ok: true as const, keyId, orderId: prior.razorpay_order_id, amount: Math.round(prior.subtotal * 100), currency: "INR", reference: prior.id };
     }
-    const { data: order, error } = await supabaseAdmin
-      .from("orders")
-      .insert({
-        customer_name: c.name, email: c.email, phone: `${c.dialCode}${c.phone.replace(/[\s-]/g, "")}`, address: addressText(c.shipping),
-        city: c.shipping.city, state: c.shipping.state, pincode: c.shipping.pincode, subtotal, total_amount: subtotal, currency: "INR",
-        shipping_address: c.shipping, billing_address: c.billing ?? c.shipping,
-        delivery_instructions: c.instructions, checkout_key: data.checkoutKey, checkout_fingerprint: fingerprint,
-      })
-      .select("id")
-      .single();
-    if (error || !order) {
-      return { ok: false as const, error: "We couldn't start your order. Please try again." };
-    }
-    const { error: itemError } = await supabaseAdmin.from("order_items").insert(
-      lines.map((l) => ({
-        order_id: order.id, product_id: l.product.id, product_name: l.product.name,
-        quantity: l.qty, unit_price: l.unitPrice,
-      })),
-    );
-    if (itemError) {
-      await supabaseAdmin.from("orders").update({ status: "failed", checkout_key: null }).eq("id", order.id);
-      return { ok: false as const, error: "We couldn't save your order items. Please try again." };
-    }
+    const { trustedDatabaseCart } = await import("@/lib/products.server");
+    let subtotal: number;
+    try { ({subtotal} = await trustedDatabaseCart(data.items)); } catch (error) { return {ok: false as const, error: error instanceof Error ? error.message : "Review your bag before paying."}; }
+    const amount = Math.round(subtotal * 100);
+    if (amount < 100) return {ok:false as const,error:"Your bag is empty."};
+    const {data:prepared,error:prepareError}=await supabaseAdmin.rpc("prepare_product_order",{checkout_uuid:data.checkoutKey,fingerprint,customer:{...c,phone:`${c.dialCode}${c.phone.replace(/[\s-]/g, "")}`,address:addressText(c.shipping),billing:c.billing??c.shipping},items:data.items,expected_total:subtotal});
+    const preparedSchema=z.object({id:z.string(),subtotal:z.number(),created:z.boolean(),razorpay_order_id:z.string().nullable().optional(),status:z.string()});
+    const checked=preparedSchema.safeParse(prepared);
+    if(prepareError || !checked.success) return {ok:false as const,error: "A product or its price changed, or stock is reserved. Review your bag before paying."};
+    const order=checked.data;
+    if(!order.created) { if(order.status==='paid') return {ok:false as const,error:'This order has already been paid.'}; if(!order.razorpay_order_id)return {ok:false as const,error:'Your order is being prepared. Please wait before retrying.'};return {ok:true as const,keyId,orderId:order.razorpay_order_id,amount:Math.round(order.subtotal*100),currency:'INR',reference:order.id}; }
 
     const res = await fetch("https://api.razorpay.com/v1/orders", {
       method: "POST",
@@ -57,7 +40,7 @@ export const createRazorpayOrder = createServerFn({ method: "POST" })
       body: JSON.stringify({ amount, currency: "INR", receipt: order.id.slice(0, 40), notes: { zayvia_order_id: order.id, customer_name: c.name, email: c.email, phone: `${c.dialCode}${c.phone.replace(/[\s-]/g, "")}`, country: "India", address_line_1: c.shipping.line1, address_line_2: c.shipping.line2, landmark: c.shipping.landmark, pincode: c.shipping.pincode, city: c.shipping.city, state: c.shipping.state } }),
     });
     if (!res.ok) {
-      await supabaseAdmin.from("orders").update({ status: "failed", checkout_key: null }).eq("id", order.id);
+      await supabaseAdmin.rpc("release_product_order", {order_uuid:order.id});
       return { ok: false as const, error: res.status === 401 ? "Payment provider authentication failed." : "Payment provider is unavailable. Please try again." };
     }
     const parsed = z.object({ id: z.string(), amount: z.number().int(), currency: z.string() }).safeParse(await res.json());

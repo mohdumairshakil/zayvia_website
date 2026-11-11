@@ -19,6 +19,7 @@ import { Route as AuthenticatedAdminRouteRouteImport } from './routes/_authentic
 import { Route as AdminLoginRouteImport } from './routes/admin_.login'
 import { Route as AdminSetupRouteImport } from './routes/admin_.setup'
 import { Route as CollectionsCategoryRouteImport } from './routes/collections.$category'
+import { Route as ProductsIdRouteImport } from './routes/products.$id'
 import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin/index'
 import { Route as AuthenticatedAdminImportRouteImport } from './routes/_authenticated/admin/import'
 import { Route as AuthenticatedAdminInventoryRouteImport } from './routes/_authenticated/admin/inventory'
@@ -75,6 +76,11 @@ const AdminSetupRoute = AdminSetupRouteImport.update({
 const CollectionsCategoryRoute = CollectionsCategoryRouteImport.update({
   id: '/collections/$category',
   path: '/collections/$category',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProductsIdRoute = ProductsIdRouteImport.update({
+  id: '/products/$id',
+  path: '/products/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedAdminIndexRoute = AuthenticatedAdminIndexRouteImport.update({
@@ -135,6 +141,7 @@ export interface FileRoutesByFullPath {
   '/admin/login': typeof AdminLoginRoute
   '/admin/setup': typeof AdminSetupRoute
   '/collections/$category': typeof CollectionsCategoryRoute
+  '/products/$id': typeof ProductsIdRoute
   '/admin/import': typeof AuthenticatedAdminImportRoute
   '/admin/inventory': typeof AuthenticatedAdminInventoryRoute
   '/admin/products': typeof AuthenticatedAdminProductsRouteWithChildren
@@ -153,6 +160,7 @@ export interface FileRoutesByTo {
   '/admin/login': typeof AdminLoginRoute
   '/admin/setup': typeof AdminSetupRoute
   '/collections/$category': typeof CollectionsCategoryRoute
+  '/products/$id': typeof ProductsIdRoute
   '/admin/import': typeof AuthenticatedAdminImportRoute
   '/admin/inventory': typeof AuthenticatedAdminInventoryRoute
   '/api/public/razorpay-webhook': typeof ApiPublicRazorpayWebhookRoute
@@ -173,6 +181,7 @@ export interface FileRoutesById {
   '/admin_/login': typeof AdminLoginRoute
   '/admin_/setup': typeof AdminSetupRoute
   '/collections/$category': typeof CollectionsCategoryRoute
+  '/products/$id': typeof ProductsIdRoute
   '/_authenticated/admin/import': typeof AuthenticatedAdminImportRoute
   '/_authenticated/admin/inventory': typeof AuthenticatedAdminInventoryRoute
   '/_authenticated/admin/products': typeof AuthenticatedAdminProductsRouteWithChildren
@@ -194,6 +203,7 @@ export interface FileRouteTypes {
     | '/admin/login'
     | '/admin/setup'
     | '/collections/$category'
+    | '/products/$id'
     | '/admin/import'
     | '/admin/inventory'
     | '/admin/products'
@@ -212,6 +222,7 @@ export interface FileRouteTypes {
     | '/admin/login'
     | '/admin/setup'
     | '/collections/$category'
+    | '/products/$id'
     | '/admin/import'
     | '/admin/inventory'
     | '/api/public/razorpay-webhook'
@@ -231,6 +242,7 @@ export interface FileRouteTypes {
     | '/admin_/login'
     | '/admin_/setup'
     | '/collections/$category'
+    | '/products/$id'
     | '/_authenticated/admin/import'
     | '/_authenticated/admin/inventory'
     | '/_authenticated/admin/products'
@@ -251,6 +263,7 @@ export interface RootRouteChildren {
   AdminLoginRoute: typeof AdminLoginRoute
   AdminSetupRoute: typeof AdminSetupRoute
   CollectionsCategoryRoute: typeof CollectionsCategoryRoute
+  ProductsIdRoute: typeof ProductsIdRoute
   ApiPublicRazorpayWebhookRoute: typeof ApiPublicRazorpayWebhookRoute
 }
 
@@ -324,6 +337,13 @@ declare module '@tanstack/react-router' {
       path: '/collections/$category'
       fullPath: '/collections/$category'
       preLoaderRoute: typeof CollectionsCategoryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/products/$id': {
+      id: '/products/$id'
+      path: '/products/$id'
+      fullPath: '/products/$id'
+      preLoaderRoute: typeof ProductsIdRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated/admin/': {
@@ -445,6 +465,7 @@ const rootRouteChildren: RootRouteChildren = {
   AdminLoginRoute: AdminLoginRoute,
   AdminSetupRoute: AdminSetupRoute,
   CollectionsCategoryRoute: CollectionsCategoryRoute,
+  ProductsIdRoute: ProductsIdRoute,
   ApiPublicRazorpayWebhookRoute: ApiPublicRazorpayWebhookRoute,
 }
 export const routeTree = rootRouteImport
