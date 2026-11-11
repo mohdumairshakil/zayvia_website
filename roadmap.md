@@ -32,7 +32,9 @@
 - [ ] Complete owner's first-admin setup and email recovery verification — owner must create the account using the configured email and confirm the delivered email; no owner password was requested or set.
 
 # Phase 2 — live catalogue integration
-- [ ] Verify Phase 1 and connect published collections, product pages and private-storage photographs.
-- [ ] Resolve bag items from current products and guard unavailable quantities.
-- [ ] Replace static payment price lookup with trusted database snapshots and atomic inventory reservation/confirmation; preserve Razorpay credentials, endpoints and checkout UI.
-- [ ] Test public visibility, galleries, bag, stock races and the real Razorpay journey; remove temporary test data and report blockers.
+- [x] Verify Phase 1 and connect published collections, product pages and private-storage photographs.
+- [x] Resolve bag items from current products and guard unavailable quantities.
+- [x] Replace static payment price lookup with trusted database snapshots and atomic inventory reservation/confirmation; preserve Razorpay credentials, endpoints and checkout UI.
+- [x] Test public visibility, galleries, bag, concurrent stock reservations, duplicate stock confirmation and real Razorpay order creation; remove temporary test data.
+- [ ] Verify completed Razorpay capture through the customer UI — hosted phone-validation overlay rejects automated test input; payment window and correct database amount verified, but this phase's full payment success remains unverified.
+- [ ] Configure safe abandoned-order reconciliation — provider orders remain payable; production holds intentionally do not expire automatically without provider-safe cancellation/reconciliation.
