@@ -11,24 +11,22 @@ export const createRazorpayOrder = createServerFn({ method: "POST" })
     const keySecret = process.env["RAZORPAY_KEY_SECRET"];
     if (!keyId || !keySecret) return { ok: false as const, error: "Payments are not configured yet." };
 
-    // Prices are always re-derived from the catalogue — never trusted from the browser.
-    const { trustedDatabaseCart } = await import("@/lib/products.server");
-    let subtotal: number;
-    try { ({subtotal} = await trustedDatabaseCart(data.items)); } catch (error) { return {ok: false as const, error: error instanceof Error ? error.message : "Review your bag before paying."}; }
-    const amount = Math.round(subtotal * 100);
-    if (data.items.length === 0 || amount < 100) return { ok: false as const, error: "Your bag is empty." };
-
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const c = data.customer;
-    const fingerprint = await hmacSha256Hex(JSON.stringify({ items: data.items, customer: c, subtotal }), keySecret);
-    const { data: prior, error: priorError } = await supabaseAdmin.from("orders").select("id,status,razorpay_order_id,checkout_fingerprint").eq("checkout_key", data.checkoutKey).maybeSingle();
+    const fingerprint = await hmacSha256Hex(JSON.stringify({ items: data.items, customer: c }), keySecret);
+    const { data: prior, error: priorError } = await supabaseAdmin.from("orders").select("id,status,subtotal,razorpay_order_id,checkout_fingerprint").eq("checkout_key", data.checkoutKey).maybeSingle();
     if (priorError) return { ok: false as const, error: "We couldn't check your order. Please try again." };
     if (prior) {
       if (prior.checkout_fingerprint !== fingerprint) return { ok: false as const, error: "These checkout details have changed. Please start a new checkout attempt." };
       if (prior.status === "paid") return { ok: false as const, error: "This order has already been paid. Please do not pay again." };
       if (!prior.razorpay_order_id) return { ok: false as const, error: "Your order is still being prepared. Please wait before retrying." };
-      return { ok: true as const, keyId, orderId: prior.razorpay_order_id, amount, currency: "INR", reference: prior.id };
+      return { ok: true as const, keyId, orderId: prior.razorpay_order_id, amount: Math.round(prior.subtotal * 100), currency: "INR", reference: prior.id };
     }
+    const { trustedDatabaseCart } = await import("@/lib/products.server");
+    let subtotal: number;
+    try { ({subtotal} = await trustedDatabaseCart(data.items)); } catch (error) { return {ok: false as const, error: error instanceof Error ? error.message : "Review your bag before paying."}; }
+    const amount = Math.round(subtotal * 100);
+    if (amount < 100) return {ok:false as const,error:"Your bag is empty."};
     const {data:prepared,error:prepareError}=await supabaseAdmin.rpc("prepare_product_order",{checkout_uuid:data.checkoutKey,fingerprint,customer:{...c,phone:`${c.dialCode}${c.phone.replace(/[\s-]/g, "")}`,address:addressText(c.shipping),billing:c.billing??c.shipping},items:data.items,expected_total:subtotal});
     const preparedSchema=z.object({id:z.string(),subtotal:z.number(),created:z.boolean(),razorpay_order_id:z.string().nullable().optional(),status:z.string()});
     const checked=preparedSchema.safeParse(prepared);
