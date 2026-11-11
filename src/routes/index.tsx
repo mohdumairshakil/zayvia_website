@@ -2,8 +2,13 @@ import { createFileRoute } from "@tanstack/react-router";
 import { SiteHeader } from "@/components/zv/SiteHeader";
 import { SiteFooter } from "@/components/zv/SiteFooter";
 import { About, Campaign, Collections, Hero, HeroProducts, Materials, Philosophy, Story } from "@/components/zv/HomeSections";
+import { shopProductsQuery } from "@/lib/product-queries";
+import { ShopError, ShopNotFound } from "@/components/zv/ShopStates";
 
 export const Route = createFileRoute("/")({
+  loader: ({context}) => context.queryClient.ensureQueryData(shopProductsQuery()),
+  errorComponent: ShopError,
+  notFoundComponent: ShopNotFound,
   head: () => ({
     meta: [
       { title: "ZAYVIA | Jewellery for Your Story" },
