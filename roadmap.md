@@ -30,3 +30,9 @@
 - [x] Add product editing, inventory, image upload and reviewed PDF cropping/import.
 - [x] Test real product creation/edit/delete, PDF crop/gallery persistence, inventory, sign-out and non-admin permissions; temporary accounts and data removed.
 - [ ] Complete owner's first-admin setup and email recovery verification — owner must create the account using the configured email and confirm the delivered email; no owner password was requested or set.
+
+# Phase 2 — live catalogue integration
+- [ ] Verify Phase 1 and connect published collections, product pages and private-storage photographs.
+- [ ] Resolve bag items from current products and guard unavailable quantities.
+- [ ] Replace static payment price lookup with trusted database snapshots and atomic inventory reservation/confirmation; preserve Razorpay credentials, endpoints and checkout UI.
+- [ ] Test public visibility, galleries, bag, stock races and the real Razorpay journey; remove temporary test data and report blockers.
