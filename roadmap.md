@@ -23,3 +23,9 @@
 - [ ] Verify saved-address account flow — external Supabase session unavailable; no account sign-in page currently exists.
 - [ ] Activate Razorpay webhook — owner must configure the published endpoint and same secret in Razorpay.
 - [ ] Production catalogue, inventory and shipping/tax setup — awaiting verified owner data; current nine products remain supplied placeholders.
+
+# Phase 1 — private product administration
+- [ ] Create admin-only products, galleries, role checks and atomic initial setup infrastructure.
+- [ ] Add administrator setup, login, recovery and protected dashboard.
+- [ ] Add product editing, inventory, image upload and reviewed PDF cropping/import.
+- [ ] Test permissions and workflows; report configuration or account-testing blockers without changing the storefront.
