@@ -66,7 +66,7 @@ const products: readonly ProductRecord[] = [
   ...lineup("rings", "RG", 3000),
 ];
 
-export const formatINR = (n: number) => `₹${n.toLocaleString("en-IN")}`;
+export const formatINR = (n: number) => `₹${n.toLocaleString("en-IN", { minimumFractionDigits: Number.isInteger(n) ? 0 : 2, maximumFractionDigits: 2 })}`;
 export const catalogue = {
   list: (category?: ProductCategory) => products.filter((p) => p.isActive && (!category || p.category === category)),
   find: (id: string) => products.find((p) => p.isActive && p.id === id),
