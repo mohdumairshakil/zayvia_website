@@ -1,16 +1,17 @@
 import { Link } from "@tanstack/react-router";
 import { ChevronDown, LockKeyhole, ShoppingBag } from "lucide-react";
-import { assets } from "@/config/assets";
+import { assets, type ImageAsset } from "@/config/assets";
 import { categories } from "@/config/content";
 import { formatINR } from "@/config/catalogue";
 import type { CartLine } from "@/lib/cart";
 
-export function CheckoutSummary({ lines, total }: { lines: CartLine[]; total: number }) {
+export function CheckoutSummary({ lines, total, open, onToggle }: { lines: CartLine[]; total: number; open: boolean; onToggle: (open: boolean) => void }) {
   const count = lines.reduce((sum, l) => sum + l.qty, 0);
-  return <aside className="checkout-summary min-w-0 lg:sticky lg:top-8 lg:self-start"><details open className="checkout-summary-details">
+  return <aside className="checkout-summary min-w-0 lg:sticky lg:top-8 lg:self-start"><details open={open} onToggle={(e) => onToggle(e.currentTarget.open)} className="checkout-summary-details">
     <summary className="flex cursor-pointer list-none items-center justify-between gap-4 border-b border-border pb-5"><span className="flex items-center gap-3"><ShoppingBag className="size-4" strokeWidth={1.25} /><span className="font-serif text-2xl">Your order <span className="font-sans text-xs text-muted-foreground">({count})</span></span></span><span className="flex items-center gap-3"><span className="text-sm lg:hidden">{formatINR(total)}</span><ChevronDown className="summary-chevron size-4 lg:hidden" /></span></summary>
     <div className="pt-6"><ul className="space-y-6" aria-label="Order items">{lines.map((l) => {
-      const image = l.product.cutoutAssetId ? assets.productMedia.cutouts[l.product.cutoutAssetId] : l.product.editorialAssetIds[0] ? assets.productMedia.editorial[l.product.editorialAssetIds[0]] : undefined;
+      const editorial: Record<string, ImageAsset> = assets.productMedia.editorial;
+      const image = l.product.cutoutAssetId ? assets.productMedia.cutouts[l.product.cutoutAssetId] : l.product.editorialAssetIds[0] ? editorial[l.product.editorialAssetIds[0]] : undefined;
       const category = categories.find((c) => c.slug === l.product.category)?.label;
       return <li key={l.product.id} className={`grid min-w-0 gap-4 ${image?.src ? "grid-cols-[4.5rem_minmax(0,1fr)_auto]" : "grid-cols-[minmax(0,1fr)_auto]"}`}>
         {image?.src && <img src={image.src} alt={image.alt} width={72} height={88} className="h-22 w-18 object-contain" />}

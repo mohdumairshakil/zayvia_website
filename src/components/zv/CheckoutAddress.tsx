@@ -5,7 +5,7 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { emptyAddress, postalLocation, shippingCountries, type DeliveryAddress } from "@/lib/checkout";
 
-export function CheckoutField({ id, label, error, ...props }: React.ComponentProps<typeof Input> & { label: string; error?: string }) {
+export function CheckoutField({ id, label, error, ...props }: React.ComponentProps<typeof Input> & { label: string; error?: string | undefined }) {
   return <div className="min-w-0 space-y-2"><Label htmlFor={id} className="text-sm font-normal">{label}</Label><Input id={id} className="h-12 rounded-none bg-background shadow-none" aria-invalid={!!error} aria-describedby={error ? `${id}-error` : undefined} {...props} />{error && <p id={`${id}-error`} className="text-xs text-destructive" role="alert">{error}</p>}</div>;
 }
 
