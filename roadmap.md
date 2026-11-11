@@ -16,7 +16,10 @@
 # Shop
 - [x] Nine placeholder products.
 - [x] Shopping bag, cart page, checkout placeholder.
-- [ ] Refined checkout, structured delivery/billing details and PIN lookup.
-- [ ] Saved addresses with owner-only access and session-preserved guest details.
-- [ ] Retry-safe Razorpay orders, captured-payment verification and signed webhook.
-- [ ] Verify checkout and report external configuration blockers.
+- [x] Refined checkout, structured delivery/billing details and PIN lookup.
+- [x] Saved addresses with owner-only access and session-preserved guest details.
+- [x] Retry-safe Razorpay orders, captured-payment verification and signed webhook.
+- [ ] Complete hosted test payment — Razorpay contact validation blocks automated test completion; capture/callback safety tests pass.
+- [ ] Verify saved-address account flow — external Supabase session unavailable; no account sign-in page currently exists.
+- [ ] Activate Razorpay webhook — owner must configure the published endpoint and same secret in Razorpay.
+- [ ] Production catalogue, inventory and shipping/tax setup — awaiting verified owner data; current nine products remain supplied placeholders.
