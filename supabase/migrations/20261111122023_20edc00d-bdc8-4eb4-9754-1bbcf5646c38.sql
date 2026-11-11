@@ -1,0 +1,2 @@
+DELETE FROM public.order_items WHERE order_id IN (SELECT id FROM public.orders WHERE email IN ('phase2-test@example.com','phase2-stock@example.com') AND customer_name IN ('Temporary Integration Test','Temporary Stock Check'));
+DELETE FROM public.orders WHERE email IN ('phase2-test@example.com','phase2-stock@example.com') AND customer_name IN ('Temporary Integration Test','Temporary Stock Check');

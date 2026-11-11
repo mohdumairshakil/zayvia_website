@@ -3,7 +3,9 @@ import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { assets } from "@/config/assets";
 import { categories, content } from "@/config/content";
-import { catalogue } from "@/config/catalogue";
+import { useSuspenseQuery } from "@tanstack/react-query";
+import { shopProductsQuery } from "@/lib/product-queries";
+import { formatINR } from "@/config/catalogue";
 import { Img, Reveal, StarDivider, TextLink } from "./primitives";
 
 export function Hero() {
@@ -144,7 +146,8 @@ export function Campaign() {
 /** Ready for verified featured products; honest empty state until then. */
 export function HeroProducts() {
   const c = content.heroProducts;
-  const items = catalogue.list().filter((p) => p.isFeatured);
+  const { data: products } = useSuspenseQuery(shopProductsQuery());
+  const items = products.filter((p) => p.isFeatured);
   return (
     <section id="hero-products" aria-labelledby="hero-products-title" className="section-y scroll-mt-16">
       <div className="container-wide">
@@ -158,7 +161,11 @@ export function HeroProducts() {
           <ul className="-mx-4 flex snap-x snap-mandatory gap-5 overflow-x-auto px-4 pb-4">
             {items.map((p) => (
               <li key={p.id} className="w-64 shrink-0 snap-start">
-                <p className="type-label text-primary">{p.name}</p>
+                <Link to="/products/$id" params={{id:p.id}}>
+                  {p.images[0]?.src && <img src={p.images[0].src} alt={p.name} loading="lazy" className="mb-4 aspect-[4/5] w-full object-contain"/>}
+                  <p className="type-label text-primary">{p.name}</p>
+                  <p className="mt-3 text-sm text-primary">{formatINR(p.price)}</p>
+                </Link>
               </li>
             ))}
           </ul>
