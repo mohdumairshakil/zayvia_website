@@ -20,3 +20,6 @@
 - Checkout schemas and trusted-cart validation are shared through src/lib/checkout.ts; order addresses are immutable snapshots and saved addresses use owner-scoped access — separates purchase records from editable customer data.
 - Payment callbacks and signed webhooks share captured-payment validation; checkout retry references are unique and payload-bound — prevents duplicate orders and client-only payment confirmation.
 - Checkout-only presentation lives in dedicated components and scoped global token styles — preserves unrelated storefront sections.
+- Private product administration uses its own database catalogue and protected admin subtree; do not connect it to storefront prices or payments until the requested integration phase.
+- Admin product operations use authenticated, role-checked server functions and RLS; first-admin provisioning alone uses server-only privileges after exact configured-email and confirmed-identity checks with a durable one-time lock.
+- Admin photos remain in private Supabase Storage under SKU/product-ID paths and use expiring authorised URLs; PDF pages are rendered client-side and manually cropped before upload to preserve source accuracy.
