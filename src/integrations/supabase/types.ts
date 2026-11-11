@@ -55,10 +55,14 @@ export type Database = {
       orders: {
         Row: {
           address: string
+          billing_address: Json | null
+          checkout_fingerprint: string | null
+          checkout_key: string | null
           city: string
           created_at: string
           currency: string
           customer_name: string
+          delivery_instructions: string
           email: string
           id: string
           phone: string
@@ -66,17 +70,23 @@ export type Database = {
           razorpay_order_id: string | null
           razorpay_payment_id: string | null
           razorpay_signature: string | null
+          shipping_address: Json | null
           state: string
           status: string
           subtotal: number
+          total_amount: number | null
           updated_at: string
         }
         Insert: {
           address: string
+          billing_address?: Json | null
+          checkout_fingerprint?: string | null
+          checkout_key?: string | null
           city: string
           created_at?: string
           currency?: string
           customer_name: string
+          delivery_instructions?: string
           email: string
           id?: string
           phone: string
@@ -84,17 +94,23 @@ export type Database = {
           razorpay_order_id?: string | null
           razorpay_payment_id?: string | null
           razorpay_signature?: string | null
+          shipping_address?: Json | null
           state: string
           status?: string
           subtotal: number
+          total_amount?: number | null
           updated_at?: string
         }
         Update: {
           address?: string
+          billing_address?: Json | null
+          checkout_fingerprint?: string | null
+          checkout_key?: string | null
           city?: string
           created_at?: string
           currency?: string
           customer_name?: string
+          delivery_instructions?: string
           email?: string
           id?: string
           phone?: string
@@ -102,10 +118,39 @@ export type Database = {
           razorpay_order_id?: string | null
           razorpay_payment_id?: string | null
           razorpay_signature?: string | null
+          shipping_address?: Json | null
           state?: string
           status?: string
           subtotal?: number
+          total_amount?: number | null
           updated_at?: string
+        }
+        Relationships: []
+      }
+      saved_addresses: {
+        Row: {
+          address: Json
+          created_at: string
+          id: string
+          label: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          address: Json
+          created_at?: string
+          id?: string
+          label?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          address?: Json
+          created_at?: string
+          id?: string
+          label?: string
+          updated_at?: string
+          user_id?: string
         }
         Relationships: []
       }

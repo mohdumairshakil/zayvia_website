@@ -1,0 +1,12 @@
+ALTER TABLE public.orders ADD COLUMN shipping_address jsonb, ADD COLUMN billing_address jsonb, ADD COLUMN delivery_instructions text NOT NULL DEFAULT '', ADD COLUMN total_amount integer, ADD COLUMN checkout_key uuid, ADD COLUMN checkout_fingerprint text;
+CREATE UNIQUE INDEX orders_checkout_key_unique ON public.orders(checkout_key) WHERE checkout_key IS NOT NULL;
+CREATE UNIQUE INDEX orders_gateway_order_unique ON public.orders(razorpay_order_id) WHERE razorpay_order_id IS NOT NULL;
+CREATE TABLE public.saved_addresses (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), user_id uuid NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE, label text NOT NULL DEFAULT 'Home' CHECK (char_length(label) BETWEEN 1 AND 60), address jsonb NOT NULL, created_at timestamptz NOT NULL DEFAULT now(), updated_at timestamptz NOT NULL DEFAULT now());
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.saved_addresses TO authenticated;
+GRANT ALL ON public.saved_addresses TO service_role;
+ALTER TABLE public.saved_addresses ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "Customers read their addresses" ON public.saved_addresses FOR SELECT TO authenticated USING (auth.uid() = user_id);
+CREATE POLICY "Customers add their addresses" ON public.saved_addresses FOR INSERT TO authenticated WITH CHECK (auth.uid() = user_id);
+CREATE POLICY "Customers edit their addresses" ON public.saved_addresses FOR UPDATE TO authenticated USING (auth.uid() = user_id) WITH CHECK (auth.uid() = user_id);
+CREATE POLICY "Customers remove their addresses" ON public.saved_addresses FOR DELETE TO authenticated USING (auth.uid() = user_id);
+CREATE TRIGGER saved_addresses_updated_at BEFORE UPDATE ON public.saved_addresses FOR EACH ROW EXECUTE FUNCTION public.update_updated_at_column();
