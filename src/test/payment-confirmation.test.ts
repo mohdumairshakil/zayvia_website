@@ -17,7 +17,7 @@ beforeEach(() => { vi.clearAllMocks(); vi.stubEnv("RAZORPAY_KEY_ID", "test-only"
 describe("captured payment verification", () => {
   it("marks paid only after captured payment with exact amount and order", async () => {
     const q = setup(); expect(await confirmCapturedPayment("order_test", "pay_test")).toEqual({ ok: true, reference: "internal-order" });
-    expect(mocks.rpc).toHaveBeenCalledWith("confirm_product_order",{order_uuid:"internal-order",payment_id:"pay_test",payment_signature:null});
+    expect(mocks.rpc).toHaveBeenCalledWith("confirm_product_order",{order_uuid:"internal-order",payment_id:"pay_test"});
   });
   it("never marks authorised or failed payments paid", async () => {
     for (const status of ["authorized", "failed"]) { const q = setup(status); expect((await confirmCapturedPayment("order_test", "pay_test")).ok).toBe(false); expect(q.update).not.toHaveBeenCalled(); }

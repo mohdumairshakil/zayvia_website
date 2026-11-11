@@ -12,7 +12,7 @@ export async function confirmCapturedPayment(orderId: string, paymentId: string,
   if (!payment.success || payment.data.id !== paymentId || payment.data.order_id !== orderId || payment.data.amount !== Math.round((order.total_amount ?? order.subtotal) * 100) || payment.data.currency !== order.currency) return { ok: false as const, error: "Payment details do not match this order." };
   if (payment.data.status !== "captured") return { ok: false as const, pending: true, error: "Your payment is awaiting confirmation. Please do not pay again." };
   if (order.status === "paid") return order.razorpay_payment_id === paymentId ? { ok: true as const, reference: order.id } : { ok: false as const, error: "This order already has a different payment." };
-  const {data:confirmed,error:confirmationError}=await supabaseAdmin.rpc("confirm_product_order",{order_uuid:order.id,payment_id:paymentId,payment_signature:signature??null});
+  const {data:confirmed,error:confirmationError}=await supabaseAdmin.rpc("confirm_product_order",{order_uuid:order.id,payment_id:paymentId,...(signature?{payment_signature:signature}:{})});
   if(confirmationError || !confirmed) return {ok:false as const,pending:true,error:"Payment confirmation is pending. Please do not pay again."};
   return { ok: true as const, reference: order.id };
 }

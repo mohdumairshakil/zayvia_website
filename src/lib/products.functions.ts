@@ -4,7 +4,7 @@ import type { Database } from '@/integrations/supabase/types';
 import { categorySlugs, type ShopProduct } from '@/lib/products';
 
 export const publishedProducts=createServerFn({method:'GET'}).handler(async()=>{
- const url=process.env['SUPABASE_URL'];const key=process.env['SUPABASE_PUBLISHABLE_KEY'];const browserUrl=import.meta.env.VITE_SUPABASE_URL;
+ const url=process.env['SUPABASE_URL'];const key=process.env['SUPABASE_PUBLISHABLE_KEY'];const browserUrl=import.meta.env['VITE_SUPABASE_URL'];
  if(!url||!key)throw new Error('The collection is temporarily unavailable. Please try again.');
  const client=createClient<Database>(url,key,{auth:{persistSession:false,autoRefreshToken:false},global:{fetch:(input,init)=>{const h=new Headers(init?.headers);if(key.startsWith('sb_')&&h.get('Authorization')===`Bearer ${key}`)h.delete('Authorization');h.set('apikey',key);return fetch(input,{...init,headers:h});}}});
  const rows=[];
