@@ -82,7 +82,10 @@ function CheckoutPage() {
       if (saved?.pending && typeof saved.pending.razorpay_signature === "string") setPending(saved.pending);
     } catch { /* session storage may be unavailable */ }
     setReady(true);
-    setSummaryOpen(window.matchMedia("(min-width: 1024px)").matches);
+    const desktop = window.matchMedia("(min-width: 1024px)");
+    const resize = () => setSummaryOpen(desktop.matches);
+    resize(); desktop.addEventListener("change", resize);
+    return () => desktop.removeEventListener("change", resize);
   }, []);
   useEffect(() => { if (ready && !paidRef) { try { sessionStorage.setItem(SESSION_KEY, JSON.stringify({ customer, attempt: attempt.current, pending })); } catch { /* retain draft in memory */ } } }, [customer, ready, pending, paidRef]);
   useEffect(() => {
