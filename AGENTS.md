@@ -17,3 +17,6 @@
 - Product source metadata and replaceable catalogue reads live in src/config/catalogue.ts; production images resolve only through src/config/assets.ts by asset ID, so verified data and media can be replaced independently.
 - Cart stores only product IDs + quantities (src/lib/cart.ts pure logic, src/hooks/use-cart.ts localStorage store); prices always re-derived from the catalogue — so a future server can re-validate without trusting the client.
 - Payments: Razorpay order creation + HMAC verification live in src/lib/payments.functions.ts; amounts are recomputed from the catalogue server-side and orders tables are server-only (no RLS policies) — so browsers can't tamper with prices or read customer data.
+- Checkout schemas and trusted-cart validation are shared through src/lib/checkout.ts; order addresses are immutable snapshots and saved addresses use owner-scoped access — separates purchase records from editable customer data.
+- Payment callbacks and signed webhooks share captured-payment validation; checkout retry references are unique and payload-bound — prevents duplicate orders and client-only payment confirmation.
+- Checkout-only presentation lives in dedicated components and scoped global token styles — preserves unrelated storefront sections.
