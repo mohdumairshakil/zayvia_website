@@ -1,14 +1,21 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { SiteHeader } from "@/components/zv/SiteHeader";
-import { SiteFooter } from "@/components/zv/SiteFooter";
-import { StarDivider } from "@/components/zv/primitives";
-import { Input } from "@/components/ui/input";
+import { ArrowLeft, ArrowRight, Check, LockKeyhole, ShieldCheck } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { SiteFooter } from "@/components/zv/SiteFooter";
+import { CheckoutAddress, CheckoutField } from "@/components/zv/CheckoutAddress";
+import { CheckoutSavedAddresses } from "@/components/zv/CheckoutSavedAddresses";
+import { CheckoutSummary } from "@/components/zv/CheckoutSummary";
+import { assets } from "@/config/assets";
 import { cartActions, useCart } from "@/hooks/use-cart";
-import { countItems, subtotal, toLines } from "@/lib/cart";
+import { subtotal, toLines } from "@/lib/cart";
 import { formatINR } from "@/config/catalogue";
+import { customerSchema, dialingCodes, emptyAddress, emptyCustomer, type CheckoutCustomer } from "@/lib/checkout";
 import { createRazorpayOrder, verifyRazorpayPayment } from "@/lib/payments.functions";
 
 export const Route = createFileRoute("/checkout")({
@@ -26,143 +33,121 @@ export const Route = createFileRoute("/checkout")({
   component: CheckoutPage,
 });
 
+
 type RzpResponse = { razorpay_order_id: string; razorpay_payment_id: string; razorpay_signature: string };
 type RzpInstance = { open: () => void; on: (e: string, cb: (r: { error?: { description?: string } }) => void) => void };
-declare global {
-  interface Window { Razorpay?: new (opts: Record<string, unknown>) => RzpInstance }
-}
-
+declare global { interface Window { Razorpay?: new (opts: Record<string, unknown>) => RzpInstance } }
+let razorpayLoading: Promise<boolean> | undefined;
 function loadRazorpay(): Promise<boolean> {
   if (window.Razorpay) return Promise.resolve(true);
-  return new Promise((resolve) => {
-    const s = document.createElement("script");
-    s.src = "https://checkout.razorpay.com/v1/checkout.js";
-    s.onload = () => resolve(true);
-    s.onerror = () => resolve(false);
-    document.body.appendChild(s);
+  if (razorpayLoading) return razorpayLoading;
+  razorpayLoading = new Promise((resolve) => {
+    const script = document.createElement("script");
+    script.src = "https://checkout.razorpay.com/v1/checkout.js";
+    script.onload = () => resolve(!!window.Razorpay);
+    script.onerror = () => { script.remove(); razorpayLoading = undefined; resolve(false); };
+    document.body.appendChild(script);
   });
+  return razorpayLoading;
 }
-
-const FIELDS = [
-  { name: "name", label: "Full name", autoComplete: "name", type: "text" },
-  { name: "email", label: "Email", autoComplete: "email", type: "email" },
-  { name: "phone", label: "Phone", autoComplete: "tel", type: "tel" },
-  { name: "address", label: "Delivery address", autoComplete: "street-address", type: "text" },
-  { name: "city", label: "City", autoComplete: "address-level2", type: "text" },
-  { name: "state", label: "State", autoComplete: "address-level1", type: "text" },
-  { name: "pincode", label: "Pincode", autoComplete: "postal-code", type: "text" },
-] as const;
-
-/** Razorpay only pre-fills mobile numbers in +91XXXXXXXXXX form. */
-function toE164(phone: string) {
-  const digits = phone.replace(/\D/g, "");
-  if (digits.length === 10) return `+91${digits}`;
-  if (digits.length === 12 && digits.startsWith("91")) return `+${digits}`;
-  return phone;
-}
+const SESSION_KEY = "zayvia.checkout.v2";
 
 function CheckoutPage() {
   const items = useCart();
-  const count = countItems(items);
   const lines = toLines(items);
-  const createOrder = useServerFn(createRazorpayOrder);
-  const verify = useServerFn(verifyRazorpayPayment);
+  const total = subtotal(items);
+  const createOrder = useServerFn(createRazorpayOrder), verify = useServerFn(verifyRazorpayPayment);
+  const [customer, setCustomer] = useState<CheckoutCustomer>(emptyCustomer);
+  const [ready, setReady] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [errors, setErrors] = useState<Record<string, string>>({});
   const [error, setError] = useState<string | null>(null);
   const [paidRef, setPaidRef] = useState<string | null>(null);
+  const [pending, setPending] = useState<RzpResponse | null>(null);
+  const [summaryOpen, setSummaryOpen] = useState(true);
+  const attempt = useRef<{ key: string; payload: string } | null>(null);
+  const submitting = useRef(false);
+
+  useEffect(() => {
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(SESSION_KEY) ?? "null");
+      if (saved?.customer) {
+        const c = saved.customer;
+        // Preserve partial drafts, but only the known string fields.
+        const address = (raw: unknown) => Object.fromEntries(Object.entries(emptyAddress).map(([key, fallback]) => [key, raw && typeof raw === "object" && key in raw && typeof (raw as Record<string, unknown>)[key] === "string" ? (raw as Record<string, unknown>)[key] : fallback])) as typeof emptyAddress;
+        setCustomer({ ...emptyCustomer, ...Object.fromEntries(["name", "email", "phone", "instructions"].map((key) => [key, typeof c[key] === "string" ? c[key] : ""])), dialCode: dialingCodes.some((d) => d.code === c.dialCode) ? c.dialCode : "+91", shipping: address(c.shipping), billing: c.billing ? address(c.billing) : null });
+      }
+      if (saved?.attempt && typeof saved.attempt.key === "string" && typeof saved.attempt.payload === "string") attempt.current = saved.attempt;
+      if (saved?.pending && typeof saved.pending.razorpay_signature === "string") setPending(saved.pending);
+    } catch { /* session storage may be unavailable */ }
+    setReady(true);
+    setSummaryOpen(window.matchMedia("(min-width: 1024px)").matches);
+  }, []);
+  useEffect(() => { if (ready && !paidRef) { try { sessionStorage.setItem(SESSION_KEY, JSON.stringify({ customer, attempt: attempt.current, pending })); } catch { /* retain draft in memory */ } } }, [customer, ready, pending, paidRef]);
+
+  async function confirm(response: RzpResponse) {
+    setBusy(true); setPending(response); setError(null);
+    try {
+      sessionStorage.setItem(SESSION_KEY, JSON.stringify({ customer, attempt: attempt.current, pending: response }));
+    } catch { /* retain pending response in memory */ }
+    try {
+      const result = await verify({ data: response });
+      if (result.ok) { setPaidRef(result.reference); setPending(null); cartActions.clear(); try { sessionStorage.removeItem(SESSION_KEY); } catch { /* optional storage */ } }
+      else setError(result.error);
+    } catch { setError("We couldn't confirm your payment yet. Please do not pay again; check its status below."); }
+    finally { setBusy(false); submitting.current = false; }
+  }
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    setError(null);
-    const fd = new FormData(e.currentTarget);
-    const customer = Object.fromEntries(FIELDS.map((f) => [f.name, String(fd.get(f.name) ?? "")])) as Record<(typeof FIELDS)[number]["name"], string>;
-    setBusy(true);
+    if (submitting.current || busy || pending || !items.length) return;
+    const parsed = customerSchema.safeParse(customer);
+    if (!parsed.success) {
+      const issues: Record<string, string> = {};
+      for (const issue of parsed.error.issues) issues[issue.path.join(".")] ??= issue.message;
+      setErrors(issues);
+      window.setTimeout(() => document.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus(), 0);
+      return;
+    }
+    setErrors({}); setError(null); setBusy(true); submitting.current = true;
     try {
-      if (!(await loadRazorpay()) || !window.Razorpay) throw new Error("Couldn't load the payment window. Check your connection.");
-      const order = await createOrder({ data: { items, customer } });
+      if (!(await loadRazorpay()) || !window.Razorpay) throw new Error("Couldn't load the payment window. Check your connection and try again.");
+      const payload = JSON.stringify({ items, customer: parsed.data });
+      if (!attempt.current || attempt.current.payload !== payload) attempt.current = { key: crypto.randomUUID(), payload };
+      try { sessionStorage.setItem(SESSION_KEY, JSON.stringify({ customer, attempt: attempt.current, pending })); } catch { /* optional storage */ }
+      const order = await createOrder({ data: { items, customer: parsed.data, checkoutKey: attempt.current.key } });
       if (!order.ok) throw new Error(order.error);
       const rzp = new window.Razorpay({
-        key: order.keyId,
-        amount: order.amount,
-        currency: order.currency,
-        order_id: order.orderId,
-        name: "ZAYVIA",
-        description: "The Art of Adornment",
-        prefill: { name: customer.name, email: customer.email, contact: toE164(customer.phone) },
-        theme: { color: "#1C3D36" },
-        handler: async (resp: RzpResponse) => {
-          const result = await verify({ data: resp }).catch(() => null);
-          if (result?.ok) {
-            cartActions.clear();
-            setPaidRef(result.reference);
-          } else {
-            setError(result?.error ?? "We couldn't confirm your payment. Please contact us before retrying.");
-          }
-          setBusy(false);
-        },
-        modal: { ondismiss: () => { setBusy(false); setError("Payment cancelled. Nothing was charged."); } },
+        key: order.keyId, amount: order.amount, currency: order.currency, order_id: order.orderId,
+        name: "ZAYVIA", description: "The Art of Adornment",
+        prefill: { name: customer.name, email: customer.email, contact: `${customer.dialCode}${customer.phone.replace(/[\s-]/g, "")}` },
+        theme: { color: getComputedStyle(document.documentElement).getPropertyValue("--zv-forest").trim() },
+        handler: (response: RzpResponse) => { void confirm(response); },
+        modal: { ondismiss: () => { if (submitting.current) { setBusy(false); submitting.current = false; setError("Payment window closed. Your bag and delivery details are saved; check any pending payment before retrying."); } } },
       });
-      rzp.on("payment.failed", (r) => setError(r.error?.description ?? "Payment failed. Please try again."));
+      rzp.on("payment.failed", (response) => { setError(response.error?.description ?? "Payment failed. Your bag and details are saved for retry."); });
       rzp.open();
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Something went wrong. Please try again.");
-      setBusy(false);
-    }
+    } catch (err) { setError(err instanceof Error ? err.message : "Couldn't start checkout. Please try again."); setBusy(false); submitting.current = false; }
   }
+  const update = (key: "name" | "email" | "phone" | "instructions", value: string) => setCustomer((c) => ({ ...c, [key]: value }));
+  const locked = busy || !!pending;
 
-  return (
-    <>
-      <SiteHeader />
-      <main className="pt-16 md:pt-20">
-        <section className="container-zv flex flex-col gap-6 py-16 md:py-24">
-          <p className="type-label text-muted-foreground">Checkout</p>
-          <h1 className="type-h1 text-primary">{paidRef ? "Thank you" : "Checkout"}</h1>
-          <StarDivider className="text-champagne" width="w-24" />
-
-          {paidRef ? (
-            <div className="flex flex-col gap-4">
-              <p className="measure text-primary">Your payment was received and verified. Order reference: <span className="font-medium">{paidRef.slice(0, 8).toUpperCase()}</span></p>
-              <Link to="/" className="link-zv type-button self-start text-primary">Return home</Link>
-            </div>
-          ) : count === 0 ? (
-            <div className="flex flex-col gap-4">
-              <p className="text-muted-foreground">Your bag is empty.</p>
-              <Link to="/" hash="collections" className="link-zv type-button self-start text-primary">Continue shopping</Link>
-            </div>
-          ) : (
-            <div className="grid gap-12 lg:grid-cols-12">
-              <form onSubmit={onSubmit} className="grid gap-5 sm:grid-cols-2 lg:col-span-7">
-                {FIELDS.map((f) => (
-                  <div key={f.name} className={`flex flex-col gap-2 ${f.name === "address" ? "sm:col-span-2" : ""}`}>
-                    <Label htmlFor={f.name}>{f.label}</Label>
-                    <Input id={f.name} name={f.name} type={f.type} autoComplete={f.autoComplete} required
-                      {...(f.name === "pincode" ? { inputMode: "numeric", pattern: "[1-9][0-9]{5}", maxLength: 6 } : {})}
-                      {...(f.name === "phone" ? { pattern: "[0-9+\\s\\-]{10,15}" } : {})} />
-                  </div>
-                ))}
-                {error && <p role="alert" className="text-destructive sm:col-span-2">{error}</p>}
-                <button type="submit" disabled={busy}
-                  className="type-button bg-primary px-8 py-4 text-primary-foreground transition-opacity disabled:opacity-60 sm:col-span-2 sm:justify-self-start">
-                  {busy ? "Opening secure payment…" : `Pay ${formatINR(subtotal(items))}`}
-                </button>
-              </form>
-              <aside className="flex flex-col gap-3 border border-border p-6 lg:col-span-5 self-start">
-                <p className="type-label text-muted-foreground">Order summary</p>
-                {lines.map((l) => (
-                  <div key={l.product.id} className="flex justify-between gap-4 text-primary">
-                    <span>{l.product.name} × {l.qty}</span><span>{formatINR(l.lineTotal)}</span>
-                  </div>
-                ))}
-                <div className="mt-2 flex justify-between border-t border-border pt-3 font-medium text-primary">
-                  <span>Subtotal</span><span data-testid="checkout-subtotal">{formatINR(subtotal(items))}</span>
-                </div>
-                <Link to="/cart" className="link-zv type-button mt-2 self-start text-primary"><span aria-hidden>←</span> Back to bag</Link>
-              </aside>
-            </div>
-          )}
-        </section>
-      </main>
-      <SiteFooter />
-    </>
-  );
+  return <div className="checkout-page">
+    <header className="border-b border-border"><div className="checkout-shell flex min-h-24 items-center justify-between gap-4 py-5"><Link to="/" aria-label="ZAYVIA home"><img src={assets.brand.wordmarkForest.src} alt={assets.brand.wordmarkForest.alt} width={1562} height={214} className="w-32 sm:w-44" /></Link><span className="hidden items-center gap-2 text-xs text-muted-foreground sm:flex"><LockKeyhole className="size-3.5" />Secure checkout</span><Button variant="link" asChild className="px-0 text-xs"><Link to="/cart"><ArrowLeft />Back to bag</Link></Button></div></header>
+    <main className="checkout-shell py-8 md:py-12">
+      <nav aria-label="Checkout progress" className="mb-9"><ol className="flex items-center gap-3 text-xs sm:gap-6"><li><Link to="/cart" className="flex items-center gap-2 text-muted-foreground"><Check className="size-3.5 text-primary" />Shopping bag</Link></li><li aria-hidden className="h-px w-5 bg-champagne sm:w-10" /><li aria-current={paidRef ? undefined : "step"} className="font-medium text-primary">Delivery details</li><li aria-hidden className="h-px w-5 bg-border sm:w-10" /><li aria-current={paidRef ? "step" : undefined} className="text-muted-foreground">Payment</li></ol></nav>
+      <h1 className="text-primary">{paidRef ? "Thank you for your order" : "Checkout"}</h1>
+      {paidRef ? <div className="min-h-80 py-10"><ShieldCheck className="mb-5 size-8 text-primary" /><p>Your payment is verified.</p><p className="mt-3 text-sm text-muted-foreground">Order reference: <span className="font-medium text-primary">{paidRef.slice(0, 8).toUpperCase()}</span></p><p className="mt-4 text-sm text-muted-foreground">Delivery to {customer.shipping.city}, {customer.shipping.state} {customer.shipping.pincode}.</p><Button asChild variant="outline" className="mt-8"><Link to="/">Return to ZAYVIA<ArrowRight /></Link></Button></div> : !ready ? <p className="min-h-80 py-10 text-muted-foreground">Loading your bag…</p> : !lines.length ? <div className="min-h-80 py-10"><p className="text-muted-foreground">Your bag is empty.</p><Button asChild variant="outline" className="mt-6"><Link to="/" hash="collections">Continue shopping<ArrowRight /></Link></Button></div> : <div className="checkout-grid mt-8">
+        <div className="mb-8 lg:order-2 lg:mb-0" onClick={() => {}}><div className={summaryOpen ? "" : "mobile-summary-collapsed"}><CheckoutSummary lines={lines} total={total} /></div></div>
+        <form noValidate onSubmit={onSubmit} className="min-w-0 lg:order-1">
+          <section className="checkout-section pt-0"><div className="mb-6 flex items-baseline gap-3"><span className="text-xs text-muted-foreground">01</span><h2 className="font-serif text-2xl text-primary">Contact information</h2></div><div className="grid gap-5 sm:grid-cols-2"><div className="sm:col-span-2"><CheckoutField id="name" label="Full name" placeholder="Enter your full name" value={customer.name} onChange={(e) => update("name", e.target.value)} autoComplete="name" required maxLength={100} error={errors.name} disabled={locked} /></div><div className="sm:col-span-2"><CheckoutField id="email" label="Email address" type="email" placeholder="you@example.com" value={customer.email} onChange={(e) => update("email", e.target.value)} autoComplete="email" required maxLength={255} error={errors.email} disabled={locked} /></div><div className="sm:col-span-2"><Label htmlFor="phone" className="text-sm font-normal">Mobile number</Label><div className="mt-2 grid grid-cols-[6rem_minmax(0,1fr)] gap-3"><Select value={customer.dialCode} onValueChange={(dialCode) => setCustomer((c) => ({ ...c, dialCode }))} disabled={locked}><SelectTrigger aria-label="Calling code" className="h-12 rounded-none shadow-none"><SelectValue /></SelectTrigger><SelectContent>{dialingCodes.map((c) => <SelectItem key={c.code} value={c.code}>{c.code}<span className="sr-only"> {c.name}</span></SelectItem>)}</SelectContent></Select><CheckoutField id="phone" label="Mobile number" type="tel" placeholder="Enter mobile number" value={customer.phone} onChange={(e) => update("phone", e.target.value)} autoComplete="tel-national" required maxLength={15} error={errors.phone} disabled={locked} /></div></div></div></section>
+          <section className="checkout-section"><div className="mb-2 flex items-baseline gap-3"><span className="text-xs text-muted-foreground">02</span><h2 className="font-serif text-2xl text-primary">Delivery address</h2></div><p className="mb-6 text-sm text-muted-foreground">Where should we deliver your ZAYVIA order?</p><CheckoutSavedAddresses address={customer.shipping} onSelect={(shipping) => setCustomer((c) => ({ ...c, shipping }))} disabled={locked} /><CheckoutAddress value={customer.shipping} onChange={(shipping) => setCustomer((c) => ({ ...c, shipping }))} errors={errors} disabled={locked} /></section>
+          <section className="checkout-section"><h2 className="mb-5 font-serif text-2xl text-primary">Delivery preferences</h2><Label htmlFor="instructions" className="text-sm font-normal">Delivery instructions (optional)</Label><Textarea id="instructions" value={customer.instructions} onChange={(e) => update("instructions", e.target.value)} maxLength={500} placeholder="Anything we should know about this address?" className="mt-2 min-h-24 rounded-none shadow-none" disabled={locked} /><p className="mt-3 text-xs text-muted-foreground">Delivery methods and estimated dates are not yet configured.</p></section>
+          <section className="checkout-section"><h2 className="mb-5 font-serif text-2xl text-primary">Billing address</h2><div className="flex items-center gap-3"><Checkbox id="different-billing" checked={!!customer.billing} onCheckedChange={(checked) => setCustomer((c) => ({ ...c, billing: checked ? { ...emptyAddress } : null }))} disabled={locked} /><Label htmlFor="different-billing" className="cursor-pointer text-sm font-normal">Use a different billing address</Label></div>{customer.billing ? <div className="mt-6"><CheckoutAddress prefix="billing" value={customer.billing} onChange={(billing) => setCustomer((c) => ({ ...c, billing }))} errors={errors} disabled={locked} /></div> : <p className="mt-2 text-xs text-muted-foreground">Same as delivery address.</p>}</section>
+          <div className="border-t border-border pt-7">{error && <p role="alert" className="mb-5 border-l-2 border-destructive pl-4 text-sm text-destructive">{error}</p>}{pending ? <Button type="button" className="h-14 w-full rounded-none shadow-none" disabled={busy} onClick={() => { void confirm(pending); }}>{busy ? "Checking payment…" : "Check payment status"}<ShieldCheck /></Button> : <Button type="submit" disabled={busy || !lines.length} className="h-14 w-full rounded-none shadow-none">{busy ? "Opening secure payment…" : `Continue to payment · ${formatINR(total)}`}<ArrowRight /></Button>}<div className="mt-5 flex items-start justify-center gap-2 text-xs text-muted-foreground"><LockKeyhole className="mt-0.5 size-3.5 shrink-0" /><p>Secure payment with Razorpay. Card details are never stored by ZAYVIA.</p></div></div>
+        </form>
+      </div>}
+    </main>
+    <SiteFooter compact />
+  </div>;
 }
