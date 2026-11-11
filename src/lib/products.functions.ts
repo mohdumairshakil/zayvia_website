@@ -1,6 +1,5 @@
 import { createServerFn } from '@tanstack/react-start';
 import { createClient } from '@supabase/supabase-js';
-import { z } from 'zod';
 import type { Database } from '@/integrations/supabase/types';
 import { categorySlugs, type ShopProduct } from '@/lib/products';
 
@@ -18,9 +17,4 @@ export const publishedProducts=createServerFn({method:'GET'}).handler(async()=>{
   const category=categorySlugs[p.category as keyof typeof categorySlugs];const availableStock=Math.max(0,p.stock_quantity-p.reserved_quantity);
   return [{id:p.id,sku:p.sku,name:p.name,category,price:p.price,currency:'INR',description:p.description,material:p.material,inventory:p.track_inventory?availableStock:undefined,available:p.track_inventory?availableStock>0:p.stock_status==='In Stock',publicationStatus:p.publication_status,images:[...p.product_images].sort((a,b)=>Number(b.is_primary)-Number(a.is_primary)||a.position-b.position).map(i=>({src:urls.get(i.storage_path)??null,alt:p.name})),specifications:{Material:p.material,'Stone type':p.stone_type,Plating:p.plating,Colour:p.color,Weight:p.weight,Dimensions:p.dimensions,Care:p.care_instructions},compareAtPrice:p.compare_at_price,isFeatured:p.is_featured}];
  });
-});
-export const publicProduct=createServerFn({method:'GET'}).inputValidator((raw)=>z.object({id:z.string().uuid()}).parse(raw)).handler(async({data})=>{
- // Public detail reads use the same narrow anonymous policies; caller cannot read hidden records.
- const {readPublishedProducts}=await import('@/lib/products.server');
- const products=await readPublishedProducts();return products.find(p=>p.id===data.id)??null;
 });
