@@ -14,6 +14,30 @@ export type Database = {
   }
   public: {
     Tables: {
+      admin_setup: {
+        Row: {
+          completed: boolean
+          id: number
+          lock_token: string | null
+          locked_at: string | null
+          reserved_user: string | null
+        }
+        Insert: {
+          completed?: boolean
+          id?: number
+          lock_token?: string | null
+          locked_at?: string | null
+          reserved_user?: string | null
+        }
+        Update: {
+          completed?: boolean
+          id?: number
+          lock_token?: string | null
+          locked_at?: string | null
+          reserved_user?: string | null
+        }
+        Relationships: []
+      }
       order_items: {
         Row: {
           created_at: string
@@ -127,6 +151,125 @@ export type Database = {
         }
         Relationships: []
       }
+      product_images: {
+        Row: {
+          created_at: string
+          id: string
+          image_url: string | null
+          is_primary: boolean
+          position: number
+          product_id: string
+          storage_path: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          image_url?: string | null
+          is_primary?: boolean
+          position?: number
+          product_id: string
+          storage_path: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          image_url?: string | null
+          is_primary?: boolean
+          position?: number
+          product_id?: string
+          storage_path?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "product_images_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      products: {
+        Row: {
+          care_instructions: string
+          category: string
+          color: string
+          compare_at_price: number | null
+          created_at: string
+          currency: string
+          description: string
+          dimensions: string
+          id: string
+          is_featured: boolean
+          main_image_url: string | null
+          material: string
+          name: string
+          plating: string
+          price: number
+          publication_status: string
+          sku: string
+          stock_quantity: number
+          stock_status: string
+          stone_type: string
+          track_inventory: boolean
+          updated_at: string
+          weight: string
+        }
+        Insert: {
+          care_instructions?: string
+          category: string
+          color?: string
+          compare_at_price?: number | null
+          created_at?: string
+          currency?: string
+          description?: string
+          dimensions?: string
+          id?: string
+          is_featured?: boolean
+          main_image_url?: string | null
+          material?: string
+          name: string
+          plating?: string
+          price: number
+          publication_status?: string
+          sku: string
+          stock_quantity?: number
+          stock_status?: string
+          stone_type?: string
+          track_inventory?: boolean
+          updated_at?: string
+          weight?: string
+        }
+        Update: {
+          care_instructions?: string
+          category?: string
+          color?: string
+          compare_at_price?: number | null
+          created_at?: string
+          currency?: string
+          description?: string
+          dimensions?: string
+          id?: string
+          is_featured?: boolean
+          main_image_url?: string | null
+          material?: string
+          name?: string
+          plating?: string
+          price?: number
+          publication_status?: string
+          sku?: string
+          stock_quantity?: number
+          stock_status?: string
+          stone_type?: string
+          track_inventory?: boolean
+          updated_at?: string
+          weight?: string
+        }
+        Relationships: []
+      }
       saved_addresses: {
         Row: {
           address: Json
@@ -154,15 +297,50 @@ export type Database = {
         }
         Relationships: []
       }
+      user_roles: {
+        Row: {
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Insert: {
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      claim_admin_setup: { Args: { token: string }; Returns: boolean }
+      complete_admin_setup: { Args: { target_user: string }; Returns: boolean }
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
+      release_admin_setup: { Args: { token: string }; Returns: undefined }
+      reserve_admin_setup: {
+        Args: { target_user: string; token: string }
+        Returns: boolean
+      }
+      save_product_gallery: {
+        Args: { images: Json; target_product: string }
+        Returns: undefined
+      }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "admin"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -289,6 +467,8 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["admin"],
+    },
   },
 } as const
