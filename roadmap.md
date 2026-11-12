@@ -40,8 +40,10 @@
 - [ ] Configure safe abandoned-order reconciliation — provider orders remain payable; production holds intentionally do not expire automatically without provider-safe cancellation/reconciliation.
 
 # Security, accessibility and SEO audit
-- [ ] Verify live RLS, public/private reads and administrator actions.
-- [ ] Repair keyboard focus, modal semantics and mobile touch targets.
-- [ ] Improve public metadata and product structured data; install paginated public sitemap.
-- [ ] Resolve vulnerable dependencies and verify tests/browser checks.
-- [ ] Report external password-protection setting and deep-scan follow-up.
+- [x] Verify seven-table RLS, harden grants and test anonymous private-data/action denials.
+- [x] Repair keyboard focus, modal semantics, touch targets and checkout autocomplete; public automated checks pass.
+- [x] Improve public metadata and Product structured data; verify paginated public sitemap and private exclusions.
+- [x] Resolve vulnerable dependencies; 43 tests and nine live anonymous-boundary checks pass; preview build OK.
+- [x] Review completed pre-edit deep scan and report remaining intentional photo-access/no-policy notices.
+- [ ] Enable leaked-password protection — owner must enable it in external Supabase Authentication settings (Pro or above).
+- [ ] Verify authenticated administrator dialogs/actions end-to-end — externally managed Supabase session is unavailable to this audit.
