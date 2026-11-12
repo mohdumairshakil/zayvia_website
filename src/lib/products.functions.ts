@@ -11,7 +11,7 @@ export const publishedProducts=createServerFn({method:'GET'}).handler(async()=>{
  for(let start=0;;start+=200){const {data,error}=await client.from('products').select('id,sku,name,category,price,currency,description,material,stock_quantity,reserved_quantity,stock_status,track_inventory,publication_status,is_featured,compare_at_price,stone_type,plating,color,weight,dimensions,care_instructions,product_images(storage_path,position,is_primary)').eq('publication_status','Published').order('created_at',{ascending:false}).range(start,start+199);if(error)throw new Error('The collection is temporarily unavailable. Please try again.');rows.push(...data);if(data.length<200)break;}
  const paths=[...new Set(rows.flatMap(p=>p.product_images.map(i=>i.storage_path)))];
  const urls=new Map<string,string>();
- if(paths.length){const {data,error}=await client.storage.from('product-images').createSignedUrls(paths,900);if(!error)for(const image of data)if(image.path&&image.signedUrl)urls.set(image.path,browserUrl?image.signedUrl.replace(url,browserUrl):image.signedUrl);}
+ if(paths.length){const {supabaseAdmin}=await import('@/integrations/supabase/client.server');const {data,error}=await supabaseAdmin.storage.from('product-images').createSignedUrls(paths,900);if(!error)for(const image of data)if(image.path&&image.signedUrl)urls.set(image.path,browserUrl?image.signedUrl.replace(url,browserUrl):image.signedUrl);}
  return rows.flatMap((p):ShopProduct[]=>{
   if(!(p.category in categorySlugs))return [];
   const category=categorySlugs[p.category as keyof typeof categorySlugs];const availableStock=Math.max(0,p.stock_quantity-p.reserved_quantity);
