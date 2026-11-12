@@ -6,6 +6,7 @@ import { assets } from "@/config/assets";
 import { categories, content } from "@/config/content";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { shopProductsQuery } from "@/lib/product-queries";
+import { signatureProducts } from "@/lib/products";
 import { formatINR } from "@/config/catalogue";
 import { Img, Reveal, StarDivider, TextLink } from "./primitives";
 
@@ -150,7 +151,7 @@ export function Campaign() {
 export function HeroProducts() {
   const c = content.heroProducts;
   const { data: products } = useSuspenseQuery(shopProductsQuery());
-  const items = products.filter((p) => p.isFeatured);
+  const items = signatureProducts(products);
   return (
     <section id="hero-products" aria-labelledby="hero-products-title" className="section-y scroll-mt-16">
       <div className="container-wide">

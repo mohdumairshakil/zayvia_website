@@ -1,6 +1,9 @@
 import {describe,it,expect} from 'vitest';
-import {adminCategories, setupSchema,isAuthorizedInitialEmail,inventoryStatus,validateImage,cropBounds,productSchema} from '@/lib/admin/schema';
+import {adminCategories, setupSchema,isAuthorizedInitialEmail,inventoryStatus,validateImage,cropBounds,productSchema,signatureSchema} from '@/lib/admin/schema';
 describe('Private product administration rules',()=>{
+ it('Signature updates accept true and false without changing other product fields',()=>{
+  for(const is_featured of [true,false]) expect(signatureSchema.parse({id:'11111111-1111-4111-8111-111111111111',is_featured,price:1,publication_status:'Published'})).toEqual({id:'11111111-1111-4111-8111-111111111111',is_featured});
+ });
  it('supports only the four requested categories',()=>expect(adminCategories).toEqual(['Bracelets','Rings','Necklaces','Demi-parure']));
  it('allows only the exact configured initial email',()=>{expect(isAuthorizedInitialEmail('owner@example.com','owner@example.com')).toBe(true);expect(isAuthorizedInitialEmail('attacker@example.com','owner@example.com')).toBe(false);expect(isAuthorizedInitialEmail('Owner@example.com','owner@example.com')).toBe(false);});
  it('requires matching administrator passwords',()=>expect(setupSchema.safeParse({email:'owner@example.com',password:'secure-password',confirmPassword:'different-password'}).success).toBe(false));

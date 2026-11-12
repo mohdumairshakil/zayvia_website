@@ -9,6 +9,7 @@ export const productSchema = z.object({
   stock_quantity: z.number().int().min(0), stock_status: z.enum(['In Stock','Out of Stock']), track_inventory: z.boolean(), publication_status: z.enum(publicationStatuses), is_featured: z.boolean(),
 });
 export type ProductInput = z.infer<typeof productSchema>;
+export const signatureSchema = z.object({id: z.string().uuid(), is_featured: z.boolean()});
 export const setupSchema = z.object({ email: z.string().email(), password: z.string().min(12).max(128), confirmPassword: z.string() }).refine(v => v.password === v.confirmPassword, { message: 'Passwords must match', path: ['confirmPassword'] });
 export function isAuthorizedInitialEmail(email: string, configured: string) { return email === configured; }
 export function newSku() { return `ZV-${crypto.randomUUID().slice(0,8).toUpperCase()}`; }

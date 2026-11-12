@@ -21,6 +21,7 @@
 - Payment callbacks and signed webhooks share captured-payment validation; checkout retry references are unique and payload-bound — prevents duplicate orders and client-only payment confirmation.
 - Checkout-only presentation lives in dedicated components and scoped global token styles — preserves unrelated storefront sections.
 - Product administration and storefront share the existing Supabase catalogue; admin mutations invalidate public Query caches, while anonymous reads remain limited to Published rows.
+- Signature row updates patch only the featured flag through the existing admin role middleware; homepage selection reuses the shared published catalogue cache to avoid duplicate fetches or stale full-product overwrites.
 - Admin product operations use authenticated, role-checked server functions and RLS; first-admin provisioning alone uses server-only privileges after exact configured-email and confirmed-identity checks with a durable one-time lock.
 - Admin photos remain in private Supabase Storage under SKU/product-ID paths and use expiring authorised URLs; PDF pages are rendered client-side and manually cropped before upload to preserve source accuracy.
 - Keep uncertain/unpaid Razorpay reservations held until safely reconciled; never release merely because the browser closes or a timeout passes, because the existing provider order may remain payable.

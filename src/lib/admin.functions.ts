@@ -3,7 +3,7 @@ import { getRequest } from '@tanstack/react-start/server';
 import { createClient } from '@supabase/supabase-js';
 import { z } from 'zod';
 import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
-import { productSchema, setupSchema, inventoryStatus, isAuthorizedInitialEmail } from '@/lib/admin/schema';
+import { productSchema, setupSchema, inventoryStatus, isAuthorizedInitialEmail, signatureSchema } from '@/lib/admin/schema';
 
 export const requireAdmin = createMiddleware({ type: 'function' }).middleware([requireSupabaseAuth]).server(async ({context,next}) => {
   const {data,error} = await context.supabase.rpc('has_role',{_user_id:context.userId,_role:'admin'});
@@ -66,6 +66,11 @@ export const saveGallery = createServerFn({method:'POST'}).middleware([requireAd
   const {data:objects,error:readError}=await context.supabase.storage.from('product-images').list();
   if(readError || !objects) throw new Error('Photo storage unavailable.');
   const {error}=await context.supabase.rpc('save_product_gallery',{target_product:data.id,images:data.images});if(error)throw new Error('Could not save photographs.');return {ok:true};
+});
+export const setProductSignature = createServerFn({method:'POST'}).middleware([requireAdmin]).inputValidator((raw)=>signatureSchema.parse(raw)).handler(async ({data,context})=>{
+  const {data:product,error}=await context.supabase.from('products').update({is_featured:data.is_featured}).eq('id',data.id).select('id,is_featured').single();
+  if(error) throw new Error('Could not update Signature selection. Please try again.');
+  return product;
 });
 export const deleteAdminProduct=createServerFn({method:'POST'}).middleware([requireAdmin]).inputValidator((raw)=>z.object({id:z.string().uuid()}).parse(raw)).handler(async ({data,context})=>{
   const {data:product,error:productError}=await context.supabase.from('products').select('reserved_quantity').eq('id',data.id).single();if(productError||!product)throw new Error('Product not found.');if(product.reserved_quantity>0)throw new Error('This product has pending payment reservations and cannot be deleted.');

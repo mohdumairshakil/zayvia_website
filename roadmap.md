@@ -1,3 +1,8 @@
+# Signature pieces
+- [x] Connect published featured products and add list/form Signature controls.
+- [x] Verify Signature filtering (21 focused tests passed), desktop/mobile empty state, no horizontal overflow, and anonymous admin redirect; existing carousel layout unchanged.
+- [ ] Verify one-click Signature persistence and populated carousel end-to-end — external Supabase owner session unavailable; current public catalogue has no Signature products.
+
 # Hero refinement
 - [x] Replace hero video, matching poster, and separate supplied SVG wordmark.
 - [x] Check static composition, then add coordinated entrance and reduced-motion handling.
