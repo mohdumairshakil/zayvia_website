@@ -1,0 +1,1 @@
+DROP POLICY IF EXISTS visitors_read_published_photos ON storage.objects;
