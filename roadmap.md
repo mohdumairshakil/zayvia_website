@@ -38,3 +38,10 @@
 - [x] Test public visibility, galleries, bag, concurrent stock reservations, duplicate stock confirmation and real Razorpay order creation; remove temporary test data.
 - [ ] Verify completed Razorpay capture through the customer UI — hosted phone-validation overlay rejects automated test input; payment window and correct database amount verified, but this phase's full payment success remains unverified.
 - [ ] Configure safe abandoned-order reconciliation — provider orders remain payable; production holds intentionally do not expire automatically without provider-safe cancellation/reconciliation.
+
+# Security, accessibility and SEO audit
+- [ ] Verify live RLS, public/private reads and administrator actions.
+- [ ] Repair keyboard focus, modal semantics and mobile touch targets.
+- [ ] Improve public metadata and product structured data; install paginated public sitemap.
+- [ ] Resolve vulnerable dependencies and verify tests/browser checks.
+- [ ] Report external password-protection setting and deep-scan follow-up.
