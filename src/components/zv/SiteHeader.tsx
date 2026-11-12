@@ -1,6 +1,8 @@
+import { Button } from '@/components/ui/button';
+import { Dialog, DialogContent, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { Menu, Search, ShoppingBag, X } from "lucide-react";
+import { Menu, Search, ShoppingBag } from "lucide-react";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { assets } from "@/config/assets";
@@ -22,16 +24,9 @@ export function SiteHeader({ overlay = false }: { overlay?: boolean }) {
     return () => window.removeEventListener("scroll", onScroll);
   }, [overlay]);
 
-  useEffect(() => {
-    document.body.style.overflow = open ? "hidden" : "";
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [open]);
-
   const solid = scrolled || open;
   const placeholder = (what: string) => toast(`${what} opens once the collection is online.`);
-  const iconBtn = "grid size-10 place-items-center rounded-sm transition-zv hover:opacity-70 focus-visible:outline focus-visible:outline-1 focus-visible:outline-current";
+  const iconBtn = "grid size-11 place-items-center rounded-sm transition-zv hover:opacity-70 focus-visible:outline focus-visible:outline-1 focus-visible:outline-current";
 
   return (
     <header
@@ -43,7 +38,7 @@ export function SiteHeader({ overlay = false }: { overlay?: boolean }) {
       <div className="container-wide grid h-16 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-4 md:h-20">
         <Link to="/" hash="top" aria-label="ZAYVIA home" className="block w-28 md:w-36">
           <img
-            src={(solid ? assets.brand.wordmarkForest : assets.brand.wordmarkIvory).src!}
+            src={(solid ? assets.brand.wordmarkForest : assets.brand.wordmarkIvory).src}
             alt="ZAYVIA"
             width={1562}
             height={214}
@@ -60,9 +55,9 @@ export function SiteHeader({ overlay = false }: { overlay?: boolean }) {
         </nav>
 
         <div className="flex items-center justify-end gap-1 lg:col-start-3">
-          <button type="button" aria-label="Search" className={iconBtn} onClick={() => placeholder("Search")}>
+          <Button variant="ghost" size="icon" type="button" aria-label="Search" className={iconBtn} onClick={() => placeholder("Search")}>
             <Search className="size-[18px]" strokeWidth={1.25} />
-          </button>
+          </Button>
           <Link to="/cart" aria-label={`Shopping bag, ${count} item${count === 1 ? "" : "s"}`} className={cn(iconBtn, "relative")}>
             <ShoppingBag className="size-[18px]" strokeWidth={1.25} />
             {count > 0 && (
@@ -71,38 +66,10 @@ export function SiteHeader({ overlay = false }: { overlay?: boolean }) {
               </span>
             )}
           </Link>
-          <button
-            type="button"
-            aria-label={open ? "Close menu" : "Open menu"}
-            aria-expanded={open}
-            aria-controls="mobile-nav"
-            className={cn(iconBtn, "lg:hidden")}
-            onClick={() => setOpen((o) => !o)}
-          >
-            {open ? <X className="size-5" strokeWidth={1.25} /> : <Menu className="size-5" strokeWidth={1.25} />}
-          </button>
+          <Dialog open={open} onOpenChange={setOpen}><DialogTrigger asChild><Button variant="ghost" size="icon" aria-label="Open menu" className={cn(iconBtn,"lg:hidden")}><Menu className="size-5" strokeWidth={1.25}/></Button></DialogTrigger><DialogContent aria-describedby={undefined} className="fixed inset-0 h-dvh max-w-none translate-x-0 translate-y-0 rounded-none border-0 bg-background pt-20 text-primary"><DialogTitle className="sr-only">Main navigation</DialogTitle><nav aria-label="Mobile" className="container-zv flex flex-col gap-2">{nav.map(n=><Link key={n.hash} to="/" hash={n.hash} onClick={()=>setOpen(false)} className="type-h2 border-b border-border py-4">{n.label}</Link>)}</nav></DialogContent></Dialog>
         </div>
       </div>
 
-      <div
-        id="mobile-nav"
-        hidden={!open}
-        className="h-[calc(100dvh-4rem)] border-t border-border bg-background text-primary lg:hidden"
-      >
-        <nav aria-label="Mobile" className="container-zv flex flex-col gap-2 pt-10">
-          {nav.map((n) => (
-            <Link
-              key={n.hash}
-              to="/"
-              hash={n.hash}
-              onClick={() => setOpen(false)}
-              className="type-h2 border-b border-border py-4"
-            >
-              {n.label}
-            </Link>
-          ))}
-        </nav>
-      </div>
     </header>
   );
 }

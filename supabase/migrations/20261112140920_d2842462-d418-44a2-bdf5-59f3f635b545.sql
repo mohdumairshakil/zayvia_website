@@ -1,0 +1,17 @@
+REVOKE ALL ON public.orders, public.order_items, public.admin_setup FROM anon, authenticated;
+REVOKE ALL ON public.saved_addresses, public.user_roles FROM anon;
+REVOKE INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER ON public.user_roles FROM authenticated;
+GRANT SELECT ON public.user_roles TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.saved_addresses TO authenticated;
+REVOKE INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER ON public.products, public.product_images FROM anon;
+GRANT SELECT ON public.products, public.product_images TO anon;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.products, public.product_images TO authenticated;
+GRANT ALL ON public.orders, public.order_items, public.admin_setup, public.saved_addresses, public.user_roles, public.products, public.product_images TO service_role;
+REVOKE EXECUTE ON FUNCTION public.has_role(uuid, public.app_role) FROM anon;
+ALTER TABLE public.orders ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.order_items ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.admin_setup ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.user_roles ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.saved_addresses ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.products ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.product_images ENABLE ROW LEVEL SECURITY;

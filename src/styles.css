@@ -24,6 +24,7 @@
   --radius-4xl: calc(var(--radius) + 8px);
 
   /* Semantic colours */
+  --color-dialog-overlay: var(--zv-admin-overlay);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -572,3 +573,8 @@
   }
   .js .reveal, .js .reveal-mask { opacity: 1; transform: none; clip-path: none; }
 }
+
+/* Keyboard focus remains visible even inside scroll-reveal sections. */
+:where(a, button, input, select, textarea, [tabindex]):focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+.js .reveal:focus-within, .js .reveal-mask:focus-within { opacity: 1; transform: none; clip-path: none; }
+.admin-select { min-height: 44px; }

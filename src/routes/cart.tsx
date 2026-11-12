@@ -12,7 +12,7 @@ import { ShopError, ShopNotFound, ShopPending } from "@/components/zv/ShopStates
 import { Button } from "@/components/ui/button";
 import { categories } from "@/config/content";
 
-export const Route = createFileRoute("/cart")({
+export const Route = createFileRoute("/cart")({staticData:{sitemap:false},
   head: () => ({
     meta: [
       { title: "Your Bag | ZAYVIA" },
@@ -38,7 +38,7 @@ function CartPage() {
   return (
     <>
       <SiteHeader />
-      <main className="pt-16 md:pt-20">
+      <main id="main-content" tabIndex={-1} className="pt-16 md:pt-20">
         <section className="container-wide py-16 md:py-24">
           <p className="type-label text-muted-foreground">Shopping bag</p>
           <h1 className="type-h1 mt-4 text-primary">Your bag</h1>

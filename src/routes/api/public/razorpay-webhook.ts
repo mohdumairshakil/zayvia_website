@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
 import { hmacSha256Hex, safeEqual } from "@/lib/checkout";
 
-export const Route = createFileRoute("/api/public/razorpay-webhook")({
+export const Route = createFileRoute("/api/public/razorpay-webhook")({staticData:{sitemap:false},
   server: { handlers: { POST: async ({ request }) => {
     const secret = process.env["RAZORPAY_WEBHOOK_SECRET"];
     if (!secret) return new Response("Webhook is not configured", { status: 503 });

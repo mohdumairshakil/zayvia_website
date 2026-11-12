@@ -1,3 +1,4 @@
+import { Pause, Play } from 'lucide-react';
 import { Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -11,6 +12,7 @@ import { Img, Reveal, StarDivider, TextLink } from "./primitives";
 export function Hero() {
   const v = assets.hero.video;
   const [motionAllowed, setMotionAllowed] = useState(false);
+  const [paused, setPaused] = useState(false);
   const [videoFailed, setVideoFailed] = useState(false);
   useEffect(() => {
     const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -23,7 +25,7 @@ export function Hero() {
     <section id="top" aria-label="ZAYVIA" className="hero-zv relative w-full overflow-hidden surface-midnight">
       {/* Poster renders first; video sits on top once it can play. */}
       <img src={v.poster.src ?? undefined} alt="" aria-hidden className="hero-background absolute inset-0 h-full w-full object-cover" />
-      {motionAllowed && !videoFailed && <video
+      {motionAllowed && !videoFailed && !paused && <video
         className="hero-video hero-background absolute inset-0 h-full w-full object-cover"
         src={v.src ?? undefined}
         poster={v.poster.src ?? undefined}
@@ -35,6 +37,7 @@ export function Hero() {
         aria-hidden
         onError={() => setVideoFailed(true)}
       />}
+      {motionAllowed && <Button variant="ghost" size="icon" aria-label={paused?'Play background video':'Pause background video'} aria-pressed={paused} className="absolute bottom-4 right-4 z-20 text-on-dark" onClick={()=>setPaused(!paused)}>{paused?<Play aria-hidden/>:<Pause aria-hidden/>}</Button>}
       <div className="hero-scrim absolute inset-0" aria-hidden />
       <div className="hero-content relative z-10 flex h-full flex-col items-center justify-center text-center">
         <h1 className="sr-only">ZAYVIA — Jewellery for your story</h1>

@@ -7,7 +7,7 @@ export const shippingCountries = [{ code: "IN", name: "India", dialCode: "+91" }
 export const dialingCodes = [{ code: "+91", name: "India", pattern: /^[6-9]\d{9}$/ }, { code: "+1", name: "US / Canada", pattern: /^\d{10}$/ }, { code: "+44", name: "United Kingdom", pattern: /^\d{10}$/ }, { code: "+971", name: "United Arab Emirates", pattern: /^\d{9}$/ }] as const;
 const required = (label: string, max = 160) => z.string().trim().min(2, `Enter ${label}.`).max(max);
 export const addressSchema = z.object({
-  country: z.literal("IN", { errorMap: () => ({ message: "Delivery outside India is not configured." }) }),
+  country: z.literal("IN", { error: "Delivery outside India is not configured." }),
   line1: required("a house, flat or building number"),
   line2: required("a street or locality"),
   landmark: z.string().trim().max(160).default(""),

@@ -76,21 +76,13 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 }
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
+  staticData: { sitemap: false },
   head: () => ({
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "ZAYVIA | The Art of Adornment" },
-      {
-        name: "description",
-        content: "ZAYVIA — contemporary fine jewellery crafted for individual style.",
-      },
-      { name: "theme-color", content: "#F6F7F4" },
-      { property: "og:title", content: "ZAYVIA | The Art of Adornment" },
-      {
-        property: "og:description",
-        content: "ZAYVIA — contemporary fine jewellery crafted for individual style.",
-      },
+      { name: "theme-color", content: "#F8F7F4" },
+      { property: "og:site_name", content: "ZAYVIA" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -123,6 +115,7 @@ function RootShell({ children }: { children: ReactNode }) {
         <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js')" }} />
       </head>
       <body>
+        <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:bg-background focus:p-4 focus:text-primary">Skip to main content</a>
         {children}
         <Scripts />
       </body>

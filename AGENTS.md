@@ -24,3 +24,7 @@
 - Admin product operations use authenticated, role-checked server functions and RLS; first-admin provisioning alone uses server-only privileges after exact configured-email and confirmed-identity checks with a durable one-time lock.
 - Admin photos remain in private Supabase Storage under SKU/product-ID paths and use expiring authorised URLs; PDF pages are rendered client-side and manually cropped before upload to preserve source accuracy.
 - Keep uncertain/unpaid Razorpay reservations held until safely reconciled; never release merely because the browser closes or a timeout passes, because the existing provider order may remain payable.
+
+- Sitemap eligibility is required on every route; router-derived static entries and paginated anonymous-policy published products exclude private subtrees and never use build-time lastmod — keeps crawler discovery aligned with public access.
+- Modal focus and Escape behavior use the existing Radix Dialog primitive; do not build dialog focus management by hand — preserves keyboard access.
+- Product search metadata and structured data use only visible catalogue facts — avoids invented material or stock claims.

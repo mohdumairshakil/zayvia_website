@@ -21,7 +21,7 @@ import { formatINR } from "@/config/catalogue";
 import { customerSchema, dialingCodes, emptyAddress, emptyCustomer, type CheckoutCustomer } from "@/lib/checkout";
 import { createRazorpayOrder, verifyRazorpayPayment } from "@/lib/payments.functions";
 
-export const Route = createFileRoute("/checkout")({
+export const Route = createFileRoute("/checkout")({staticData:{sitemap:false},
   head: () => ({
     meta: [
       { title: "Checkout | ZAYVIA" },
@@ -157,7 +157,7 @@ function CheckoutPage() {
 
   return <div className="checkout-page">
     <header className="border-b border-border"><div className="checkout-shell flex min-h-24 items-center justify-between gap-4 py-5"><Link to="/" aria-label="ZAYVIA home"><img src={assets.brand.wordmarkForest.src} alt={assets.brand.wordmarkForest.alt} width={1562} height={214} className="w-32 sm:w-44" /></Link><span className="hidden items-center gap-2 text-xs text-muted-foreground sm:flex"><LockKeyhole className="size-3.5" />Secure checkout</span><Button variant="link" asChild className="px-0 text-xs"><Link to="/cart"><ArrowLeft />Back to bag</Link></Button></div></header>
-    <main className="checkout-shell py-8 md:py-12">
+    <main id="main-content" tabIndex={-1} className="checkout-shell py-8 md:py-12">
       <nav aria-label="Checkout progress" className="mb-9"><ol className="flex items-center gap-3 text-xs sm:gap-6"><li><Link to="/cart" className="flex items-center gap-2 text-muted-foreground"><Check className="size-3.5 text-primary" />Shopping bag</Link></li><li aria-hidden className="h-px w-5 bg-champagne sm:w-10" /><li aria-current={paidRef ? undefined : "step"} className="font-medium text-primary">Delivery details</li><li aria-hidden className="h-px w-5 bg-border sm:w-10" /><li aria-current={paidRef ? "step" : undefined} className="text-muted-foreground">Payment</li></ol></nav>
       <h1 className="text-primary">{paidRef ? "Thank you for your order" : "Checkout"}</h1>
       {paidRef ? <div className="min-h-80 py-10"><ShieldCheck className="mb-5 size-8 text-primary" /><p>Your payment is verified.</p><p className="mt-3 text-sm text-muted-foreground">Order reference: <span className="font-medium text-primary">{paidRef.slice(0, 8).toUpperCase()}</span></p><p className="mt-4 text-sm text-muted-foreground">Delivery to {customer.shipping.city}, {customer.shipping.state} {customer.shipping.pincode}.</p><Button asChild variant="outline" className="mt-8"><Link to="/">Return to ZAYVIA<ArrowRight /></Link></Button></div> : !ready ? <p className="min-h-80 py-10 text-muted-foreground">Loading your bag…</p> : !lines.length ? <div className="min-h-80 py-10"><p className="text-muted-foreground">Your bag is empty.</p><Button asChild variant="outline" className="mt-6"><Link to="/" hash="collections">Continue shopping<ArrowRight /></Link></Button></div> : <div className="checkout-grid mt-8">

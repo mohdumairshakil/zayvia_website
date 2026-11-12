@@ -1,3 +1,4 @@
+import { Button } from '@/components/ui/button';
 import { useState, type FormEvent } from "react";
 import { Link } from "@tanstack/react-router";
 import { assets } from "@/config/assets";
@@ -46,7 +47,7 @@ export function SiteFooter({ compact = false }: { compact?: boolean }) {
               aria-describedby="nl-msg"
               className="min-w-0 flex-1 border-b border-hairline-dark bg-transparent py-3 text-on-dark placeholder:text-on-dark-muted focus:border-champagne focus:outline-none"
             />
-            <button type="submit" className="btn-zv-light">Subscribe</button>
+            <Button variant="ghost" type="submit" className="btn-zv-light h-auto rounded-none">Subscribe</Button>
           </form>
           <p id="nl-msg" role="status" className="min-h-6 type-caption text-on-dark-muted">{msg?.text}</p>
         </div>}
